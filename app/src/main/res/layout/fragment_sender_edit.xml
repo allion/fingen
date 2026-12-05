@@ -43,7 +43,7 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintHorizontal_bias="0.0"
                 app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintRight_toLeftOf="@+id/imageButtonSelectSender"
+                app:layout_constraintRight_toLeftOf="@+id/imageButtonSelectApp"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintVertical_bias="1.0"
                 android:hint="@string/ent_phoneno">
@@ -55,6 +55,17 @@
                     android:layout_height="wrap_content"/>
             </com.google.android.material.textfield.TextInputLayout>
 
+
+            <ImageButton
+                android:id="@+id/imageButtonSelectApp"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:background="@null"
+                android:scaleType="center"
+                app:layout_constraintRight_toLeftOf="@+id/imageButtonSelectSender"
+                app:layout_constraintTop_toTopOf="parent"
+                android:src="@drawable/ic_apps_blue"
+                tools:ignore="ContentDescription"/>
 
             <ImageButton
                 android:id="@+id/imageButtonSelectSender"

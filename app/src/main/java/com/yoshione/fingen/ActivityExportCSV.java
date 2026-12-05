@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
@@ -114,7 +115,11 @@ public class ActivityExportCSV extends ToolbarActivity implements IProgressEvent
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
             case R.id.action_export:
-                ActivityExportCSVPermissionsDispatcher.exportCSVWithPermissionCheck(ActivityExportCSV.this);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    if (FileUtils.ensureStorageAccess(this)) exportCSV();
+                } else {
+                    ActivityExportCSVPermissionsDispatcher.exportCSVWithPermissionCheck(ActivityExportCSV.this);
+                }
                 return true;
             default:
                 return false;
@@ -123,7 +128,11 @@ public class ActivityExportCSV extends ToolbarActivity implements IProgressEvent
 
     @OnClick(R.id.editTextDirectory)
     void OnSelectFileClick() {
-        ActivityExportCSVPermissionsDispatcher.SelectFileWithPermissionCheck(ActivityExportCSV.this);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            if (FileUtils.ensureStorageAccess(this)) SelectFile();
+        } else {
+            ActivityExportCSVPermissionsDispatcher.SelectFileWithPermissionCheck(ActivityExportCSV.this);
+        }
     }
 
     @NeedsPermission(Manifest.permission.READ_EXTERNAL_STORAGE)

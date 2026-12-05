@@ -1,5 +1,8 @@
 <resources>
 
+    <!-- Тема-заглушка: манифест библиотеки lollipin ссылается на @style/AppTheme -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar"/>
+
     <style name="splashScreenTheme" parent="AppThemeLight">
         <item name="android:windowBackground">@drawable/splash_screen</item>
     </style>

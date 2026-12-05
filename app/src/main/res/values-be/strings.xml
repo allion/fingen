@@ -2108,4 +2108,22 @@
     <!-- 28. EditorConstructor -->
     <!-- Actions -->
     <string name="act_tune_editor" formatted="false">Настроить редактор</string>
+    <string name="pref_title_listen_push_notifications">Чытаць push-апавяшчэнні</string>
+    <string name="pref_summary_listen_push_notifications">Ствараць транзакцыі з push-апавяшчэнняў банкаўскіх праграм</string>
+    <string name="pref_title_notification_access">Доступ да апавяшчэнняў</string>
+    <string name="pref_summary_notification_access_granted">Дазволены — націсніце, каб адкрыць сістэмныя налады</string>
+    <string name="pref_summary_notification_access_not_granted">Не дазволены — націсніце, каб дазволіць</string>
+    <string name="title_select_app">Выберыце праграму</string>
+    <string name="msg_no_apps_found">Праграмы не знойдзены</string>
+    <string name="hint_search_app">Пошук праграмы</string>
+    <string name="ttl_cloud_folder" formatted="false">Воблачная папка (Google Диск і інш.)</string>
+    <string name="msg_cloud_folder_tap_to_select" formatted="false">Не выбрана — націсніце, каб выбраць</string>
+    <string name="act_reset_cloud_folder" formatted="false">Скінуць папку</string>
+    <string name="ttl_last_backup_to_cloud" formatted="false">Апошні бэкап у воблака:</string>
+    <string name="act_restore_from_cloud" formatted="false">Аднавіць БД з воблака</string>
+    <string name="msg_backup_uploaded_to_cloud" formatted="false">Бэкап выгружаны ў воблака</string>
+    <string name="msg_cloud_backup_failed" formatted="false">Памылка выгрузкі ў воблака</string>
+    <string name="pref_title_battery_optimization" formatted="false">Аптымізацыя батарэі</string>
+    <string name="pref_summary_battery_optimization_ignored" formatted="false">Адключана — праграма працуе ў фоне без абмежаванняў</string>
+    <string name="pref_summary_battery_optimization_active" formatted="false">Уключана — націсніце, каб адключыць</string>
 </resources>

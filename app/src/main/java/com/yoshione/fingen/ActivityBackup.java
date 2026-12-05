@@ -2,8 +2,11 @@ package com.yoshione.fingen;
 
 import android.Manifest;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.os.AsyncTask;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
@@ -28,17 +31,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.preference.PreferenceManager;
 
-import com.dropbox.core.DbxException;
-import com.dropbox.core.android.Auth;
-import com.dropbox.core.v2.DbxClientV2;
-import com.dropbox.core.v2.files.FileMetadata;
-import com.dropbox.core.v2.files.Metadata;
-import com.dropbox.core.v2.users.FullAccount;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.textfield.TextInputLayout;
-import com.yoshione.fingen.dropbox.DropboxClient;
-import com.yoshione.fingen.dropbox.UploadTask;
-import com.yoshione.fingen.dropbox.UserAccountTask;
+import com.yoshione.fingen.backup.CloudBackupHelper;
 import com.yoshione.fingen.utils.DateTimeFormatter;
 import com.yoshione.fingen.utils.FabMenuController;
 import com.yoshione.fingen.utils.FileUtils;
@@ -69,6 +64,8 @@ public class ActivityBackup extends ToolbarActivity {
 
     private static final int MSG_SHOW_DIALOG = 0;
     private static final int MSG_DOWNLOAD_FILE = 1;
+
+    private static final int REQUEST_CODE_SELECT_CLOUD_FOLDER = 9378;
 
     @BindView(R.id.fabBackup)
     FloatingActionButton fabBackup;
@@ -114,7 +111,7 @@ public class ActivityBackup extends ToolbarActivity {
         prefs = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
         initFabMenu();
         initPasswordProtection();
-        initDropbox();
+        initCloudFolder();
         mHandler = new UpdateRwHandler(this);
     }
 
@@ -167,36 +164,30 @@ public class ActivityBackup extends ToolbarActivity {
         });
     }
 
-    private void initDropbox() {
-        getUserAccount();
-        final SharedPreferences dropboxPrefs = getSharedPreferences("com.yoshione.fingen.dropbox", Context.MODE_PRIVATE);
-        final String token = dropboxPrefs.getString("dropbox-token", null);
+    // Облачная папка (SAF): выбор, сброс, время последнего бэкапа
+    private void initCloudFolder() {
+        Uri folderUri = CloudBackupHelper.getFolderUri(this);
+        mEditTextDropboxAccount.setText(folderUri == null
+                ? getString(R.string.msg_cloud_folder_tap_to_select)
+                : CloudBackupHelper.getFolderName(this));
         mEditTextDropboxAccount.setOnClickListener(view -> {
-            if (token == null) {
-                Auth.startOAuth2Authentication(ActivityBackup.this, getString(R.string.DROPBOX_APP_KEY));
-            }
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            startActivityForResult(intent, REQUEST_CODE_SELECT_CLOUD_FOLDER);
         });
-        mButtonLogoutFromDropbox.setVisibility(token == null ? View.GONE : View.VISIBLE);
+        mButtonLogoutFromDropbox.setVisibility(folderUri == null ? View.GONE : View.VISIBLE);
         mButtonLogoutFromDropbox.setOnClickListener(view -> {
-            AsyncTask.execute(() -> {
-                try {
-                    DropboxClient.getClient(token).auth().tokenRevoke();
-                } catch (DbxException e) {
-                    e.printStackTrace();
-                }
-            });
-            dropboxPrefs.edit().remove("dropbox-token").apply();
-            dropboxPrefs.edit().remove(FgConst.PREF_DROPBOX_ACCOUNT).apply();
-            initDropbox();
+            CloudBackupHelper.clearFolder(this);
+            initCloudFolder();
         });
-        mFabMenuController.setViewVisibility(mFabRestoreFromDropboxLayout, token == null ? View.GONE : View.VISIBLE);
-        initLastDropboxBackupField();
+        mFabMenuController.setViewVisibility(mFabRestoreFromDropboxLayout, folderUri == null ? View.GONE : View.VISIBLE);
+        initLastCloudBackupField();
     }
 
-    private void initLastDropboxBackupField() {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
-        long dateLong = preferences.getLong(FgConst.PREF_SHOW_LAST_SUCCESFUL_BACKUP_TO_DROPBOX, 0);
-        String title = getString(R.string.ttl_last_backup_to_dropbox);
+    private void initLastCloudBackupField() {
+        long dateLong = prefs.getLong(FgConst.PREF_SHOW_LAST_SUCCESFUL_BACKUP_TO_CLOUD, 0);
+        String title = getString(R.string.ttl_last_backup_to_cloud);
         if (dateLong == 0) {
             title = String.format("%s -", title);
         } else {
@@ -207,61 +198,48 @@ public class ActivityBackup extends ToolbarActivity {
         mTextViewLastBackupToDropbox.setText(title);
     }
 
-    public void saveAccessToken() {
-        String accessToken = Auth.getOAuth2Token(); //generate Access Token
-        if (accessToken != null) {
-            //Store accessToken in SharedPreferences
-            SharedPreferences dropboxPrefs = getSharedPreferences("com.yoshione.fingen.dropbox", Context.MODE_PRIVATE);
-            dropboxPrefs.edit().putString("dropbox-token", accessToken).apply();
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_CODE_SELECT_CLOUD_FOLDER && resultCode == RESULT_OK && data != null) {
+            CloudBackupHelper.setFolder(this, data.getData(), data.getFlags());
         }
     }
 
     @Override
     public void onResume() {
-        saveAccessToken();
-        initDropbox();
         super.onResume();
+        initCloudFolder();
     }
 
-    protected void getUserAccount() {
-        final SharedPreferences dropboxPrefs = getSharedPreferences("com.yoshione.fingen.dropbox", Context.MODE_PRIVATE);
-        mEditTextDropboxAccount.setText(dropboxPrefs.getString(FgConst.PREF_DROPBOX_ACCOUNT, ""));
-        String token = dropboxPrefs.getString("dropbox-token", null);
-        if (token == null) return;
-        new UserAccountTask(DropboxClient.getClient(token), new UserAccountTask.TaskDelegate() {
-            @Override
-            public void onAccountReceived(FullAccount account) {
-                //Print account's info
-                Log.d("User", account.getEmail());
-                Log.d("User", account.getName().getDisplayName());
-                Log.d("User", account.getAccountType().name());
-                mEditTextDropboxAccount.setText(account.getEmail());
-                dropboxPrefs.edit().putString(FgConst.PREF_DROPBOX_ACCOUNT, account.getEmail()).apply();
+    // Android 11+: runtime-разрешения на storage не действуют — просим "Все файлы" через настройки
+    private void runStorageAction(Runnable directAction, Runnable dispatcherAction) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            if (FileUtils.ensureStorageAccess(this)) {
+                directAction.run();
             }
-
-            @Override
-            public void onError(Exception error) {
-                Log.d("User", "Error receiving account details.");
-            }
-        }).execute();
+        } else {
+            dispatcherAction.run();
+        }
     }
 
     private void initFabMenu() {
         mFabMenuController = new FabMenuController(fabMenuButtonRoot, fabBGLayout, this, mFabBackupLayout, mFabRestoreLayout, mFabRestoreFromDropboxLayout, mFabBackupToOriginDBLayout);
         fabBackup.setOnClickListener(v -> {
-            ActivityBackupPermissionsDispatcher.backupDBWithPermissionCheck((ActivityBackup) v.getContext());
+            runStorageAction(this::backupDB, () -> ActivityBackupPermissionsDispatcher.backupDBWithPermissionCheck(ActivityBackup.this));
             mFabMenuController.closeFABMenu();
         });
         fabRestore.setOnClickListener(v -> {
-            ActivityBackupPermissionsDispatcher.restoreDBWithPermissionCheck((ActivityBackup) v.getContext());
+            runStorageAction(this::restoreDB, () -> ActivityBackupPermissionsDispatcher.restoreDBWithPermissionCheck(ActivityBackup.this));
             mFabMenuController.closeFABMenu();
         });
         fabRestoreFromDropbox.setOnClickListener(v -> {
-            ActivityBackupPermissionsDispatcher.restoreDBFromDropboxWithPermissionCheck((ActivityBackup) v.getContext());
+            // Восстановление из облака не требует доступа к хранилищу
+            restoreDBFromCloud();
             mFabMenuController.closeFABMenu();
         });
         fabBackupToOrigin.setOnClickListener(v -> {
-            ActivityBackupPermissionsDispatcher.backupToOriginDBWithPermissionCheck((ActivityBackup) v.getContext());
+            runStorageAction(this::backupToOriginDB, () -> ActivityBackupPermissionsDispatcher.backupToOriginDBWithPermissionCheck(ActivityBackup.this));
             mFabMenuController.closeFABMenu();
         });
     }
@@ -277,18 +255,11 @@ public class ActivityBackup extends ToolbarActivity {
 
     @NeedsPermission({Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE})
     void backupDB() {
-        SharedPreferences dropboxPrefs = getSharedPreferences("com.yoshione.fingen.dropbox", Context.MODE_PRIVATE);
-        String token = dropboxPrefs.getString("dropbox-token", null);
         try {
             File zip = DBHelper.getInstance(getApplicationContext()).backupDB(true);
-            if (token != null && zip != null) {
-                new UploadTask(DropboxClient.getClient(token), zip, () -> {
-                    Toast.makeText(ActivityBackup.this, "File uploaded successfully", Toast.LENGTH_SHORT).show();
-                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(ActivityBackup.this);
-                    preferences.edit().putLong(FgConst.PREF_SHOW_LAST_SUCCESFUL_BACKUP_TO_DROPBOX, new Date().getTime()).apply();
-                    initLastDropboxBackupField();
-                }).execute();
-            } else {
+            if (CloudBackupHelper.getFolderUri(this) != null) {
+                uploadZipToCloud(zip);
+            } else if (zip != null) {
                 Toast.makeText(ActivityBackup.this, "File saved successfully", Toast.LENGTH_SHORT).show();
             }
         } catch (IOException e) {
@@ -296,28 +267,44 @@ public class ActivityBackup extends ToolbarActivity {
         }
     }
 
+    // Выгрузка бэкапа в облачную папку; если локальный zip не создан
+    // (нет доступа к хранилищу) — собираем zip во внутреннем кэше
+    private void uploadZipToCloud(final File localZip) {
+        AsyncTask.execute(() -> {
+            boolean fromCache = localZip == null;
+            File zip = localZip;
+            boolean ok = false;
+            try {
+                if (zip == null) {
+                    zip = DBHelper.getInstance(getApplicationContext()).backupDBToCache(false);
+                }
+                ok = zip != null && CloudBackupHelper.uploadToCloud(getApplicationContext(), zip);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+            if (fromCache && zip != null) {
+                //noinspection ResultOfMethodCallIgnored
+                zip.delete();
+            }
+            final boolean success = ok;
+            runOnUiThread(() -> {
+                Toast.makeText(ActivityBackup.this, success ? R.string.msg_backup_uploaded_to_cloud : R.string.msg_cloud_backup_failed, Toast.LENGTH_SHORT).show();
+                if (success) {
+                    initLastCloudBackupField();
+                }
+            });
+        });
+    }
+
     @NeedsPermission({Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE})
     void restoreDB() {
         new FileSelectDialog(this).showSelectBackupDialog();
     }
 
-    @NeedsPermission({Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE})
-    void restoreDBFromDropbox() {
+    // Список zip-файлов облачной папки; диалог выбора — в UpdateRwHandler
+    void restoreDBFromCloud() {
         Thread t = new Thread(() -> {
-            SharedPreferences dropboxPrefs = getApplicationContext().getSharedPreferences("com.yoshione.fingen.dropbox", Context.MODE_PRIVATE);
-            String token = dropboxPrefs.getString("dropbox-token", null);
-            List<Metadata> metadataList;
-            List<MetadataItem> items = new ArrayList<>();
-            try {
-                metadataList = DropboxClient.getListFiles(DropboxClient.getClient(token));
-                for (int i = metadataList.size() - 1; i >= 0; i--) {
-                    if (metadataList.get(i).getName().toLowerCase().contains(".zip")) {
-                        items.add(new MetadataItem((FileMetadata) metadataList.get(i)));
-                    }
-                }
-            } catch (Exception e) {
-                Log.d(TAG, "Error read list of files from Dropbox");
-            }
+            List<CloudBackupHelper.CloudFile> items = CloudBackupHelper.listBackups(getApplicationContext());
             mHandler.sendMessage(mHandler.obtainMessage(MSG_SHOW_DIALOG, items));
         });
         t.start();
@@ -325,18 +312,11 @@ public class ActivityBackup extends ToolbarActivity {
 
     @NeedsPermission({Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE})
     void backupToOriginDB() {
-        SharedPreferences dropboxPrefs = getSharedPreferences("com.yoshione.fingen.dropbox", Context.MODE_PRIVATE);
-        String token = dropboxPrefs.getString("dropbox-token", null);
         try {
             File zip = DBHelper.getInstance(getApplicationContext()).backupToOriginDB(true);
-            if (token != null && zip != null) {
-                new UploadTask(DropboxClient.getClient(token), zip, () -> {
-                    Toast.makeText(ActivityBackup.this, "File uploaded successfully", Toast.LENGTH_SHORT).show();
-                    SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(ActivityBackup.this);
-                    preferences.edit().putLong(FgConst.PREF_SHOW_LAST_SUCCESFUL_BACKUP_TO_DROPBOX, new Date().getTime()).apply();
-                    initLastDropboxBackupField();
-                }).execute();
-            } else {
+            if (CloudBackupHelper.getFolderUri(this) != null) {
+                uploadZipToCloud(zip);
+            } else if (zip != null) {
                 Toast.makeText(ActivityBackup.this, "File saved successfully", Toast.LENGTH_SHORT).show();
             }
         } catch (IOException e) {
@@ -382,7 +362,9 @@ public class ActivityBackup extends ToolbarActivity {
     @Override
     protected void onStart() {
         super.onStart();
-        ActivityBackupPermissionsDispatcher.checkPermissionsWithPermissionCheck(this);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            ActivityBackupPermissionsDispatcher.checkPermissionsWithPermissionCheck(this);
+        }
     }
 
     @NeedsPermission({Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE})
@@ -407,8 +389,8 @@ public class ActivityBackup extends ToolbarActivity {
                     AlertDialog.Builder builderSingle = new AlertDialog.Builder(activity);
                     builderSingle.setTitle(activity.getResources().getString(R.string.ttl_select_db_file));
 
-                    final ArrayAdapter<MetadataItem> arrayAdapter = new ArrayAdapter<>(activity, android.R.layout.select_dialog_singlechoice);
-                    arrayAdapter.addAll((List<MetadataItem>) msg.obj);
+                    final ArrayAdapter<CloudBackupHelper.CloudFile> arrayAdapter = new ArrayAdapter<>(activity, android.R.layout.select_dialog_singlechoice);
+                    arrayAdapter.addAll((List<CloudBackupHelper.CloudFile>) msg.obj);
 
                     builderSingle.setNegativeButton(
                             activity.getResources().getString(android.R.string.cancel),
@@ -416,19 +398,11 @@ public class ActivityBackup extends ToolbarActivity {
 
                     builderSingle.setAdapter(arrayAdapter, (dialog, which) -> {
                         ListView lw = ((AlertDialog) dialog).getListView();
-                        final MetadataItem item = (MetadataItem) lw.getAdapter().getItem(which);
+                        final CloudBackupHelper.CloudFile item = (CloudBackupHelper.CloudFile) lw.getAdapter().getItem(which);
                         Thread thread = new Thread(() -> {
-                            File file = new File(activity.getCacheDir(), item.mMetadata.getName());
                             try {
-                                OutputStream outputStream = new FileOutputStream(file);
-                                SharedPreferences dropboxPrefs = activity.getSharedPreferences("com.yoshione.fingen.dropbox", Context.MODE_PRIVATE);
-                                String token = dropboxPrefs.getString("dropbox-token", null);
-                                DbxClientV2 dbxClient = DropboxClient.getClient(token);
-                                dbxClient.files().download(item.mMetadata.getPathLower(), item.mMetadata.getRev())
-                                        .download(outputStream);
+                                File file = CloudBackupHelper.downloadToCache(activity, item.uri, item.name);
                                 activity.mHandler.sendMessage(activity.mHandler.obtainMessage(MSG_DOWNLOAD_FILE, file));
-                            } catch (DbxException e) {
-                                e.printStackTrace();
                             } catch (IOException e) {
                                 e.printStackTrace();
                             }
@@ -445,18 +419,6 @@ public class ActivityBackup extends ToolbarActivity {
                     }
             }
 
-        }
-    }
-
-    private class MetadataItem {
-        private FileMetadata mMetadata;
-
-        public MetadataItem(FileMetadata metadata) {
-            mMetadata = metadata;
-        }
-
-        public String toString() {
-            return mMetadata.getName();
         }
     }
 

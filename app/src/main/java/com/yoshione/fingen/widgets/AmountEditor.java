@@ -8,6 +8,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.IntentFilter;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -358,7 +359,12 @@ public class AmountEditor extends LinearLayout {
     @OnClick(R.id.imageButtonCalc)
     void onCalculatorClick() {
         CalcReciever receiver = new CalcReciever(this, activity);
-        activity.registerReceiver(receiver, new IntentFilter(FgConst.ACT_CALC_DONE));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // Android 13+: флаг обязателен; action внутренний (калькулятор того же приложения)
+            activity.registerReceiver(receiver, new IntentFilter(FgConst.ACT_CALC_DONE), Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            activity.registerReceiver(receiver, new IntentFilter(FgConst.ACT_CALC_DONE));
+        }
         new CalculatorBuilder()
                 .withTitle("calc")
                 .withValue(getAmount().toString())

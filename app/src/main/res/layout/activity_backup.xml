@@ -60,7 +60,7 @@
         android:layout_margin="@dimen/activity_margin"
         app:passwordToggleEnabled="false"
         app:layout_constraintTop_toBottomOf="@id/textInputLayoutPassword"
-        android:hint="@string/ttl_dropbox_account">
+        android:hint="@string/ttl_cloud_folder">
 
         <EditText
             android:id="@+id/editTextDropboxAccount"
@@ -83,7 +83,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="@string/act_logout_from_dropbox"
+            android:text="@string/act_reset_cloud_folder"
             android:visibility="gone" />
     </com.google.android.material.textfield.TextInputLayout>
 
@@ -121,12 +121,12 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/act_restore_from_dropbox" />
+            android:text="@string/act_restore_from_cloud" />
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/fabRestoreFromDropbox"
             style="@style/FabMenuButtonChild"
-            app:srcCompat="@drawable/ic_dropbox_white" />
+            app:srcCompat="@drawable/ic_restore_white" />
     </LinearLayout>
 
     <LinearLayout

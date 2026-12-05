@@ -3,7 +3,12 @@ package com.yoshione.fingen.utils;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.provider.Settings;
+import android.widget.Toast;
 import android.os.Environment;
 import android.util.Log;
 
@@ -43,6 +48,33 @@ import java.util.zip.ZipOutputStream;
  */
 @SuppressWarnings("TryFinallyCanBeTryWithResources")
 public class FileUtils {
+
+    /** Android 11+: READ/WRITE_EXTERNAL_STORAGE больше не выдаются, нужен полный доступ к файлам */
+    public static boolean hasStorageAccess(Context context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            return Environment.isExternalStorageManager();
+        }
+        return ActivityCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** true, если доступ к файлам уже есть; иначе на Android 11+ открывает настройку "Все файлы" */
+    public static boolean ensureStorageAccess(Activity activity) {
+        if (hasStorageAccess(activity)) {
+            return true;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+                intent.setData(Uri.parse("package:" + activity.getPackageName()));
+                activity.startActivity(intent);
+            } catch (Exception e) {
+                activity.startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+            }
+            Toast.makeText(activity, R.string.msg_grant_all_files_access, Toast.LENGTH_LONG).show();
+        }
+        return false;
+    }
+
     private static final String TAG = "FileUtils";
     private static final int BUFFER_SIZE = 1024;
     private static final String FG_Ext_Storage_Folder = "Fingen";
@@ -195,7 +227,7 @@ public class FileUtils {
     public static List<File> getListFiles(Context context, File parentDir, String ext) {
         ArrayList<File> inFiles = new ArrayList<>();
 
-        if (ActivityCompat.checkSelfPermission(context, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) {
+        if (hasStorageAccess(context)) {
             File[] files = parentDir.listFiles();
             for (File file : files) {
                 if (file.isDirectory()) {

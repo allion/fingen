@@ -83,6 +83,15 @@ public class FgConst {
     public static final String PREF_REMEMBER_LAST_ACCOUNT = "remember_last_account";
     public static final String PREF_VERSION_NEXT_CHECK = "version_next_check";
     public static final String PREF_VERSION_X_CHECK = "version_x_check";
+    // Push-уведомления: общий выключатель и пункт открытия системных настроек доступа
+    public static final String PREF_LISTEN_PUSH_NOTIFICATIONS = "listen_push_notifications";
+    public static final String PREF_NOTIFICATION_ACCESS_SETTINGS = "notification_access_settings";
+    // Фоновая работа: пункт настроек оптимизации батареи
+    public static final String PREF_BATTERY_OPTIMIZATION = "battery_optimization";
+    // Облачная папка для бэкапов (SAF): URI, имя, время последнего успешного бэкапа
+    public static final String PREF_CLOUD_BACKUP_FOLDER_URI = "cloud_backup_folder_uri";
+    public static final String PREF_CLOUD_BACKUP_FOLDER_NAME = "cloud_backup_folder_name";
+    public static final String PREF_SHOW_LAST_SUCCESFUL_BACKUP_TO_CLOUD = "show_last_successful_backup_to_cloud";
     //</editor-fold>
 
     //<editor-fold Intent actions

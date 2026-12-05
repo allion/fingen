@@ -2237,4 +2237,23 @@
     <!-- 28. EditorConstructor -->
     <!-- Actions -->
     <string name="act_tune_editor" formatted="false">Настроить редактор</string>
+    <string name="msg_grant_all_files_access">Для работы с файлами бэкапов разрешите доступ ко всем файлам в настройках системы</string>
+    <string name="pref_title_listen_push_notifications">Читать push-уведомления</string>
+    <string name="pref_summary_listen_push_notifications">Создавать транзакции из push-уведомлений банковских приложений</string>
+    <string name="pref_title_notification_access">Доступ к уведомлениям</string>
+    <string name="pref_summary_notification_access_granted">Разрешён — нажмите, чтобы открыть системные настройки</string>
+    <string name="pref_summary_notification_access_not_granted">Не разрешён — нажмите, чтобы разрешить</string>
+    <string name="title_select_app">Выберите приложение</string>
+    <string name="msg_no_apps_found">Приложения не найдены</string>
+    <string name="hint_search_app">Поиск приложения</string>
+    <string name="ttl_cloud_folder" formatted="false">Облачная папка (Google Диск и др.)</string>
+    <string name="msg_cloud_folder_tap_to_select" formatted="false">Не выбрана — нажмите, чтобы выбрать</string>
+    <string name="act_reset_cloud_folder" formatted="false">Сбросить папку</string>
+    <string name="ttl_last_backup_to_cloud" formatted="false">Последний бэкап в облако:</string>
+    <string name="act_restore_from_cloud" formatted="false">Восстановить БД из облака</string>
+    <string name="msg_backup_uploaded_to_cloud" formatted="false">Бэкап выгружен в облако</string>
+    <string name="msg_cloud_backup_failed" formatted="false">Ошибка выгрузки в облако</string>
+    <string name="pref_title_battery_optimization" formatted="false">Оптимизация батареи</string>
+    <string name="pref_summary_battery_optimization_ignored" formatted="false">Отключена — приложение работает в фоне без ограничений</string>
+    <string name="pref_summary_battery_optimization_active" formatted="false">Включена — нажмите, чтобы отключить</string>
 </resources>

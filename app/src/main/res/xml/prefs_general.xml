@@ -188,5 +188,16 @@
             android:inputType="number"
             android:key="balance_compare_error"
             android:title="@string/pref_title_balance_compare_error"/>
+        <SwitchPreference
+            android:defaultValue="true"
+            android:key="listen_push_notifications"
+            android:title="@string/pref_title_listen_push_notifications"
+            android:summary="@string/pref_summary_listen_push_notifications"/>
+        <Preference
+            android:key="notification_access_settings"
+            android:title="@string/pref_title_notification_access"/>
+        <Preference
+            android:key="battery_optimization"
+            android:title="@string/pref_title_battery_optimization"/>
     </PreferenceScreen>
 </PreferenceScreen>

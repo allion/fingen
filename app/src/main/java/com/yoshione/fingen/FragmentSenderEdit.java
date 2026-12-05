@@ -9,11 +9,14 @@ import android.app.Dialog;
 import android.content.ContentResolver;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.res.TypedArray;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.net.Uri;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
@@ -24,6 +27,8 @@ import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.ListView;
 import android.widget.NumberPicker;
 import android.widget.Toast;
 
@@ -38,6 +43,7 @@ import com.yoshione.fingen.model.Sender;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import butterknife.BindView;
@@ -152,7 +158,7 @@ public class FragmentSenderEdit extends DialogFragment {
     }
 
     @SuppressWarnings("ResourceType")
-    @OnClick({R.id.editTextAmountPos, R.id.editTextBalancePos, R.id.imageButtonSelectSender, R.id.checkBoxAddCreditLimitToBalance})
+    @OnClick({R.id.editTextAmountPos, R.id.editTextBalancePos, R.id.imageButtonSelectSender, R.id.imageButtonSelectApp, R.id.checkBoxAddCreditLimitToBalance})
     public void onClick(View view) {
         int[] attrs = {android.R.attr.background, android.R.attr.textColorPrimary};
         TypedArray ta = getActivity().obtainStyledAttributes(getThemeId(), attrs);
@@ -198,10 +204,86 @@ public class FragmentSenderEdit extends DialogFragment {
             case R.id.imageButtonSelectSender:
                 FragmentSenderEditPermissionsDispatcher.getSystemSendersWithPermissionCheck(this);
                 break;
+            case R.id.imageButtonSelectApp:
+                showAppPicker();
+                break;
             case R.id.checkBoxAddCreditLimitToBalance:
                 mSender.setAddCreditLimitToBalance(mCheckBoxAddCreditLimitToBalance.isChecked());
                 break;
         }
+    }
+
+    /** Выбор банковского приложения: имя пакета подставляется в поле "Номер телефона" */
+    private void showAppPicker() {
+        if (getActivity() == null) {
+            return;
+        }
+        PackageManager pm = getActivity().getPackageManager();
+        List<ApplicationInfo> apps = pm.getInstalledApplications(PackageManager.GET_META_DATA);
+        final List<String> names = new ArrayList<>();
+        final List<String> packages = new ArrayList<>();
+        for (ApplicationInfo app : apps) {
+            // Только приложения с иконкой в лаунчере
+            if (pm.getLaunchIntentForPackage(app.packageName) == null) {
+                continue;
+            }
+            names.add(pm.getApplicationLabel(app) + " (" + app.packageName + ")");
+            packages.add(app.packageName);
+        }
+        // Сортировка по названию
+        List<Integer> order = new ArrayList<>();
+        for (int i = 0; i < names.size(); i++) order.add(i);
+        Collections.sort(order, (a, b) -> names.get(a).compareToIgnoreCase(names.get(b)));
+        final List<String> sortedNames = new ArrayList<>();
+        final List<String> sortedPackages = new ArrayList<>();
+        for (int i : order) {
+            sortedNames.add(names.get(i));
+            sortedPackages.add(packages.get(i));
+        }
+
+        if (sortedNames.isEmpty()) {
+            Toast.makeText(getActivity(), R.string.msg_no_apps_found, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        // Диалог с поиском по названию и имени пакета
+        LinearLayout layout = new LinearLayout(getActivity());
+        layout.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (16 * getResources().getDisplayMetrics().density);
+        final EditText search = new EditText(getActivity());
+        search.setHint(R.string.hint_search_app);
+        search.setSingleLine(true);
+        LinearLayout.LayoutParams searchLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        searchLp.setMargins(pad, 0, pad, 0);
+        layout.addView(search, searchLp);
+        ListView listView = new ListView(getActivity());
+        layout.addView(listView, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final ArrayAdapter<String> adapter = new ArrayAdapter<>(getActivity(), android.R.layout.simple_list_item_1, sortedNames);
+        listView.setAdapter(adapter);
+        search.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                adapter.getFilter().filter(s);
+            }
+            @Override public void afterTextChanged(Editable s) { }
+        });
+
+        final AlertDialog dialog = new AlertDialog.Builder(getActivity())
+                .setTitle(getString(R.string.title_select_app))
+                .setView(layout)
+                .setNegativeButton(getResources().getString(android.R.string.cancel), (d, which) -> d.dismiss())
+                .show();
+        listView.setOnItemClickListener((parent, view, position, id) -> {
+            String item = adapter.getItem(position);
+            int idx = sortedNames.indexOf(item);
+            if (idx >= 0) {
+                mEditTextPhoneNo.setText(sortedPackages.get(idx));
+            }
+            dialog.dismiss();
+        });
     }
 
     private class OnOkListener implements View.OnClickListener {

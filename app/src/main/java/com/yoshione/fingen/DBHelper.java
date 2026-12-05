@@ -464,7 +464,7 @@ public class DBHelper extends SQLiteOpenHelper implements BaseColumns {
         if (vacuum) {
             mDatabase.execSQL("VACUUM");
         }
-        if (ActivityCompat.checkSelfPermission(mContext, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) {
+        if (FileUtils.hasStorageAccess(mContext)) {
             String backupPath = FileUtils.getExtFingenBackupFolder();
             @SuppressLint("SimpleDateFormat") String backupFile = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss").format(new Date()) + ".zip";
 
@@ -483,12 +483,32 @@ public class DBHelper extends SQLiteOpenHelper implements BaseColumns {
         return backup;
     }
 
+    /** Бэкап во внутренний кэш приложения — не требует доступа к хранилищу (для выгрузки в облако). */
+    public File backupDBToCache(boolean vacuum) throws IOException {
+        File backup;
+        if (vacuum) {
+            mDatabase.execSQL("VACUUM");
+        }
+        @SuppressLint("SimpleDateFormat") String backupFile = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss").format(new Date()) + ".zip";
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(mContext);
+        String password = preferences.getString("backup_password", "");
+        boolean enableProtection = preferences.getBoolean("enable_backup_password", false);
+        String target = new File(mContext.getCacheDir(), backupFile).getPath();
+        if (enableProtection && !password.isEmpty()) {
+            backup = FileUtils.zipAndEncrypt(getDbPath(), target, password, DATABASE_NAME);
+        } else {
+            backup = FileUtils.zip(getDbPath(), target, DATABASE_NAME);
+        }
+        Log.d(TAG, String.format("File %s saved to cache", backupFile));
+        return backup;
+    }
+
     public File backupToOriginDB(boolean vacuum) throws IOException {
         File backup = null;
         if (vacuum) {
             mDatabase.execSQL("VACUUM");
         }
-        if (ActivityCompat.checkSelfPermission(mContext, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED) {
+        if (FileUtils.hasStorageAccess(mContext)) {
             FileUtils.copyFile(getDbPath(), mContext.getDatabasePath(DATABASE_ORIGIN_NAME).getPath());
 
             DBHelper dbh = new DBHelper(mContext, true);
@@ -531,8 +551,7 @@ public class DBHelper extends SQLiteOpenHelper implements BaseColumns {
     }
 
     synchronized private void restoreDB(String filename, final AppCompatActivity activity) {
-        if (ActivityCompat.checkSelfPermission(mContext, Manifest.permission.READ_EXTERNAL_STORAGE)
-                == PackageManager.PERMISSION_GRANTED) {
+        if (FileUtils.hasStorageAccess(mContext)) {
             final File file = new File(filename);
             final File db = new File(getDbPath());
             final IOnUnzipComplete completeListener = new IOnUnzipComplete() {
@@ -544,7 +563,7 @@ public class DBHelper extends SQLiteOpenHelper implements BaseColumns {
                     }
                     Intent mStartActivity = new Intent(mContext, ActivityMain.class);
                     int mPendingIntentId = 123456;
-                    PendingIntent mPendingIntent = PendingIntent.getActivity(mContext, mPendingIntentId, mStartActivity, PendingIntent.FLAG_CANCEL_CURRENT);
+                    PendingIntent mPendingIntent = PendingIntent.getActivity(mContext, mPendingIntentId, mStartActivity, PendingIntent.FLAG_CANCEL_CURRENT | PendingIntent.FLAG_IMMUTABLE);
                     AlarmManager mgr = (AlarmManager) mContext.getSystemService(Context.ALARM_SERVICE);
                     mgr.set(AlarmManager.RTC, System.currentTimeMillis() + 100, mPendingIntent);
                     System.exit(0);

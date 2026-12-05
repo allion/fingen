@@ -6,6 +6,7 @@ package com.yoshione.fingen;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Intent;
+import android.content.Context;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.os.Build;
@@ -85,6 +86,18 @@ public class FGApplication extends Application implements ISyncAnimMethods {
                 .build();
 
         mContext = this;
+
+        // Android 7+: если система отвязала слушателя уведомлений (пуши банков),
+        // просим привязать его обратно при каждом запуске приложения
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            try {
+                if (androidx.core.app.NotificationManagerCompat.getEnabledListenerPackages(this).contains(getPackageName())) {
+                    android.service.notification.NotificationListenerService.requestRebind(
+                            new android.content.ComponentName(this, com.yoshione.fingen.services.FingenNotificationListenerService.class));
+                }
+            } catch (Exception ignored) {
+            }
+        }
 
         JobManager.create(this).addJobCreator(new BackupJobCreator());
         JobManager.create(this).addJobCreator(new BackupTestJobCreator());
@@ -196,7 +209,12 @@ public class FGApplication extends Application implements ISyncAnimMethods {
                 IntentFilter intentFilter = new IntentFilter();
                 intentFilter.addAction("com.yoshione.fingen.intent.action.CREATE_TRANSACTION");
                 intentFilter.addAction("com.yoshione.fingen.intent.action.CREATE_SMS");
-                registerReceiver(mCustomIntentReceiver, intentFilter);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    // Android 13+: флаг обязателен; action приходят из внешних приложений (fingennotify, Tasker)
+                    registerReceiver(mCustomIntentReceiver, intentFilter, Context.RECEIVER_EXPORTED);
+                } else {
+                    registerReceiver(mCustomIntentReceiver, intentFilter);
+                }
             }
         }
 

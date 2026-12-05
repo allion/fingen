@@ -9,6 +9,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
@@ -115,6 +116,7 @@ import permissions.dispatcher.RuntimePermissions;
 
 @RuntimePermissions
 public class ActivityMain extends ToolbarActivity {
+    private static final int REQUEST_CODE_POST_NOTIFICATIONS = 9377;
 
     public static final String TAG = "ActivityMain";
     public static final int ACTION_OPEN_TRANSACTIONS_LIST = 1;
@@ -294,6 +296,12 @@ public class ActivityMain extends ToolbarActivity {
             }
         }
         //</editor-fold>
+
+        // Android 13+: уведомления (автосоздание транзакций, бюджет) требуют runtime-разрешения
+        if (Build.VERSION.SDK_INT >= 33
+                && ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_CODE_POST_NOTIFICATIONS);
+        }
 
         mPreferences.registerOnSharedPreferenceChangeListener(sharedPreferenceChangeListener);
     }
@@ -623,11 +631,8 @@ public class ActivityMain extends ToolbarActivity {
                         new PrimaryDrawerItem().withName(R.string.ent_incoming).withIcon(getIcon(R.drawable.ic_drawer_inbox)).withIdentifier(DRAWER_ITEM_ID_INCOMING_SMS),
                         new PrimaryDrawerItem().withName(R.string.ent_additional).withIcon(getIcon(R.drawable.ic_drawer_additional)).withIdentifier(DRAWER_ITEM_ID_ADDITIONAL),
                         new DividerDrawerItem(),
-                        new PrimaryDrawerItem().withName(R.string.ent_pro_features).withIcon(getIcon(R.drawable.ic_drawer_pro))
-                                .withIconColor(ContextCompat.getColor(this, R.color.ColorMain)).withIdentifier(DRAWER_ITEM_ID_PRO),
                         new PrimaryDrawerItem().withName(R.string.ent_settings).withIcon(getIcon(R.drawable.ic_drawer_settings)).withIdentifier(DRAWER_ITEM_ID_SETTINGS),
                         new PrimaryDrawerItem().withName(R.string.ent_help).withIcon(getIcon(R.drawable.ic_drawer_help)).withIdentifier(DRAWER_ITEM_ID_HELP),
-                        new PrimaryDrawerItem().withName(R.string.act_ask_question).withIcon(getIcon(R.drawable.ic_drawer_support)).withIdentifier(DRAWER_ITEM_ID_SUPPORT),
                         new PrimaryDrawerItem().withName(R.string.ent_about).withIcon(getIcon(R.drawable.ic_drawer_about)).withIdentifier(DRAWER_ITEM_ID_ABOUT)
                 )
                 .withOnDrawerListener(new Drawer.OnDrawerListener() {
@@ -871,7 +876,10 @@ public class ActivityMain extends ToolbarActivity {
                 ActivityMainPermissionsDispatcher.getReceiveSmsPermissionWithPermissionCheck(this);
             }
         }
-        ActivityMainPermissionsDispatcher.getExternalStoragepermissionWithPermissionCheck(this);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            // Android 11+: WRITE_EXTERNAL_STORAGE не выдаётся; доступ к файлам запрашивается на экране бэкапа
+            ActivityMainPermissionsDispatcher.getExternalStoragepermissionWithPermissionCheck(this);
+        }
     }
 
     private void openReferences() {

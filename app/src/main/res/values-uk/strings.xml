@@ -2108,4 +2108,22 @@
     <!-- 28. EditorConstructor -->
     <!-- Actions -->
     <string name="act_tune_editor" formatted="false">Настроить редактор</string>
+    <string name="pref_title_listen_push_notifications">Читати push-сповіщення</string>
+    <string name="pref_summary_listen_push_notifications">Створювати транзакції з push-сповіщень банківських застосунків</string>
+    <string name="pref_title_notification_access">Доступ до сповіщень</string>
+    <string name="pref_summary_notification_access_granted">Дозволено — натисніть, щоб відкрити системні налаштування</string>
+    <string name="pref_summary_notification_access_not_granted">Не дозволено — натисніть, щоб дозволити</string>
+    <string name="title_select_app">Виберіть застосунок</string>
+    <string name="msg_no_apps_found">Застосунки не знайдені</string>
+    <string name="hint_search_app">Пошук застосунку</string>
+    <string name="ttl_cloud_folder" formatted="false">Хмарна папка (Google Диск та ін.)</string>
+    <string name="msg_cloud_folder_tap_to_select" formatted="false">Не вибрана — натисніть, щоб вибрати</string>
+    <string name="act_reset_cloud_folder" formatted="false">Скинути папку</string>
+    <string name="ttl_last_backup_to_cloud" formatted="false">Останній бекап у хмару:</string>
+    <string name="act_restore_from_cloud" formatted="false">Відновити БД з хмари</string>
+    <string name="msg_backup_uploaded_to_cloud" formatted="false">Бекап вивантажено в хмару</string>
+    <string name="msg_cloud_backup_failed" formatted="false">Помилка вивантаження в хмару</string>
+    <string name="pref_title_battery_optimization" formatted="false">Оптимізація батареї</string>
+    <string name="pref_summary_battery_optimization_ignored" formatted="false">Вимкнено — застосунок працює у фоні без обмежень</string>
+    <string name="pref_summary_battery_optimization_active" formatted="false">Увімкнено — натисніть, щоб вимкнути</string>
 </resources>

@@ -2,8 +2,9 @@
 
 buildscript {
     repositories {
+        maven { url "https://maven.aliyun.com/repository/google" }
+        maven { url "https://maven.aliyun.com/repository/jcenter" }
         jcenter()
-        google()
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:4.0.1'
@@ -15,9 +16,11 @@ buildscript {
 
 allprojects {
     repositories {
-        google()
+        maven { url "$rootDir/local-repo" }
+        maven { url "https://maven.aliyun.com/repository/google" }
+        maven { url "https://maven.aliyun.com/repository/jcenter" }
+        maven { url "https://maven.aliyun.com/repository/public" }
         jcenter()
-        maven{ url "https://github.com/omadahealth/omada-nexus/raw/master/release" }
     }
 }
 

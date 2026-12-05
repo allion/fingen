@@ -1,15 +1,20 @@
 package com.yoshione.fingen;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.net.Uri;
 import android.content.res.Resources;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.provider.Settings;
 import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.preference.Preference;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.preference.PreferenceManager;
 import androidx.preference.XpPreferenceFragment;
 import androidx.recyclerview.widget.RecyclerView;
@@ -183,6 +188,25 @@ public class FragmentSettings extends XpPreferenceFragment implements ICanPressB
             }
         });
 
+        // Push-уведомления: переход в системные настройки доступа к уведомлениям
+        findPreference(FgConst.PREF_NOTIFICATION_ACCESS_SETTINGS).setOnPreferenceClickListener(preference -> {
+            startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+            return true;
+        });
+        updateNotificationAccessSummary();
+
+        // Фоновая работа: отключение оптимизации батареи для приложения
+        findPreference(FgConst.PREF_BATTERY_OPTIMIZATION).setOnPreferenceClickListener(preference -> {
+            try {
+                startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                        .setData(Uri.parse("package:" + getContext().getPackageName())));
+            } catch (Exception e) {
+                startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            }
+            return true;
+        });
+        updateBatteryOptimizationSummary();
+
         // Setup root preference title.
         getPreferenceScreen().setTitle(getActivity().getTitle());
 
@@ -207,6 +231,37 @@ public class FragmentSettings extends XpPreferenceFragment implements ICanPressB
 
         // Change activity title to preference title. Used with ReplaceFragment strategy.
         getActivity().setTitle(getPreferenceScreen().getTitle());
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateNotificationAccessSummary();
+        updateBatteryOptimizationSummary();
+    }
+
+    private void updateNotificationAccessSummary() {
+        Preference pref = findPreference(FgConst.PREF_NOTIFICATION_ACCESS_SETTINGS);
+        if (pref == null || getContext() == null) {
+            return;
+        }
+        boolean granted = NotificationManagerCompat.getEnabledListenerPackages(getContext())
+                .contains(getContext().getPackageName());
+        pref.setSummary(granted
+                ? R.string.pref_summary_notification_access_granted
+                : R.string.pref_summary_notification_access_not_granted);
+    }
+
+    private void updateBatteryOptimizationSummary() {
+        Preference pref = findPreference(FgConst.PREF_BATTERY_OPTIMIZATION);
+        if (pref == null || getContext() == null) {
+            return;
+        }
+        PowerManager pm = (PowerManager) getContext().getSystemService(Context.POWER_SERVICE);
+        boolean ignored = pm != null && pm.isIgnoringBatteryOptimizations(getContext().getPackageName());
+        pref.setSummary(ignored
+                ? R.string.pref_summary_battery_optimization_ignored
+                : R.string.pref_summary_battery_optimization_active);
     }
 
     /**

@@ -2237,4 +2237,23 @@
     <!-- 28. EditorConstructor -->
     <!-- Actions -->
     <string name="act_tune_editor" formatted="false">Tune the editor</string>
+    <string name="msg_grant_all_files_access">To work with backup files, please allow access to all files in the system settings</string>
+    <string name="pref_title_listen_push_notifications">Listen to push notifications</string>
+    <string name="pref_summary_listen_push_notifications">Create transactions from banking app push notifications</string>
+    <string name="pref_title_notification_access">Notification access</string>
+    <string name="pref_summary_notification_access_granted">Granted — tap to open system settings</string>
+    <string name="pref_summary_notification_access_not_granted">Not granted — tap to allow</string>
+    <string name="title_select_app">Select app</string>
+    <string name="msg_no_apps_found">No apps found</string>
+    <string name="hint_search_app">Search app</string>
+    <string name="ttl_cloud_folder" formatted="false">Cloud folder (Google Drive, etc.)</string>
+    <string name="msg_cloud_folder_tap_to_select" formatted="false">Not selected — tap to choose</string>
+    <string name="act_reset_cloud_folder" formatted="false">Reset folder</string>
+    <string name="ttl_last_backup_to_cloud" formatted="false">Last cloud backup:</string>
+    <string name="act_restore_from_cloud" formatted="false">Restore DB from cloud</string>
+    <string name="msg_backup_uploaded_to_cloud" formatted="false">Backup uploaded to cloud</string>
+    <string name="msg_cloud_backup_failed" formatted="false">Cloud upload failed</string>
+    <string name="pref_title_battery_optimization" formatted="false">Battery optimization</string>
+    <string name="pref_summary_battery_optimization_ignored" formatted="false">Disabled — app runs in background without restrictions</string>
+    <string name="pref_summary_battery_optimization_active" formatted="false">Enabled — tap to disable</string>
 </resources>

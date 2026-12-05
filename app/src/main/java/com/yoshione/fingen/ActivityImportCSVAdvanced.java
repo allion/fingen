@@ -5,6 +5,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
@@ -161,7 +162,11 @@ public class ActivityImportCSVAdvanced extends ToolbarActivity implements IProgr
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
             case R.id.action_import :
-                ActivityImportCSVAdvancedPermissionsDispatcher.importCSVWithPermissionCheck(ActivityImportCSVAdvanced.this);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    if (FileUtils.ensureStorageAccess(this)) importCSV();
+                } else {
+                    ActivityImportCSVAdvancedPermissionsDispatcher.importCSVWithPermissionCheck(ActivityImportCSVAdvanced.this);
+                }
                 return true;
             default:
                 return false;
@@ -170,7 +175,11 @@ public class ActivityImportCSVAdvanced extends ToolbarActivity implements IProgr
 
     @OnClick(R.id.editTextFileName)
     void OnSelectFileClick() {
-        ActivityImportCSVAdvancedPermissionsDispatcher.SelectFileWithPermissionCheck(ActivityImportCSVAdvanced.this);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            if (FileUtils.ensureStorageAccess(this)) SelectFile();
+        } else {
+            ActivityImportCSVAdvancedPermissionsDispatcher.SelectFileWithPermissionCheck(ActivityImportCSVAdvanced.this);
+        }
     }
 
     @NeedsPermission(Manifest.permission.READ_EXTERNAL_STORAGE)
