@@ -78,6 +78,7 @@ public class FgConst {
     public static final String PREF_PIN_LENGTH = "pin_length";
     public static final String PREF_PIN_LOCK_ENABLE = "enable_pin_lock";
     public static final String PREF_PIN_LOCK_TIMEOUT = "pin_lock_timeout";
+    public static final String PREF_PIN_RESET_NOTICE_PENDING = "pin_reset_notice_pending";
     public static final String PREF_NEW_ACCOUNT_BUTTON_COUNTER = "new_account_button_counter";
     public static final String PREF_COLORED_TAGS = "colored_tags";
     public static final String PREF_REMEMBER_LAST_ACCOUNT = "remember_last_account";

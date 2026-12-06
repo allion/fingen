@@ -2256,4 +2256,9 @@
     <string name="pref_title_battery_optimization" formatted="false">Battery optimization</string>
     <string name="pref_summary_battery_optimization_ignored" formatted="false">Disabled — app runs in background without restrictions</string>
     <string name="pref_summary_battery_optimization_active" formatted="false">Enabled — tap to disable</string>
+    <string name="pin_code_wrong" formatted="false">Wrong PIN</string>
+    <string name="pin_code_mismatch" formatted="false">PINs do not match</string>
+    <string name="msg_pin_reset_notice" formatted="false">PIN protection was reset after the app update. Turn it on again in Settings.</string>
+    <string name="pref_title_pin_fingerprint" formatted="false">Fingerprint unlock</string>
+    <string name="pref_summary_pin_fingerprint" formatted="false">Unlock with your fingerprint instead of the PIN code</string>
 </resources>

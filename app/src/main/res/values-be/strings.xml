@@ -2126,4 +2126,9 @@
     <string name="pref_title_battery_optimization" formatted="false">Аптымізацыя батарэі</string>
     <string name="pref_summary_battery_optimization_ignored" formatted="false">Адключана — праграма працуе ў фоне без абмежаванняў</string>
     <string name="pref_summary_battery_optimization_active" formatted="false">Уключана — націсніце, каб адключыць</string>
+    <string name="pin_code_wrong" formatted="false">Няправільны PIN</string>
+    <string name="pin_code_mismatch" formatted="false">PIN-коды не супадаюць</string>
+    <string name="msg_pin_reset_notice" formatted="false">PIN-абарона скінута пасля абнаўлення праграмы. Уключыце яе зноў у наладах.</string>
+    <string name="pref_title_pin_fingerprint" formatted="false">Адбітак пальца</string>
+    <string name="pref_summary_pin_fingerprint" formatted="false">Разблакаванне па адбітку замест PIN-кода</string>
 </resources>

@@ -278,7 +278,7 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".widgets.CustomPinActivity"
+            android:name=".lock.PinActivity"
             android:screenOrientation="portrait"
             android:theme="@style/AppThemeLight"/>
         <activity

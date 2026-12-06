@@ -19,13 +19,12 @@ import androidx.preference.PreferenceManager;
 import androidx.preference.XpPreferenceFragment;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.github.omadahealth.lollipin.lib.managers.AppLock;
-import com.github.omadahealth.lollipin.lib.managers.LockManager;
 import com.yoshione.fingen.fts.ActivityFtsLogin;
 import com.yoshione.fingen.interfaces.IAbstractModel;
 import com.yoshione.fingen.utils.PrefUtils;
 import com.yoshione.fingen.utils.RequestCodes;
-import com.yoshione.fingen.widgets.CustomPinActivity;
+import com.yoshione.fingen.lock.PinActivity;
+import com.yoshione.fingen.lock.PinLockManager;
 
 import net.xpece.android.support.preference.ListPreference;
 import net.xpece.android.support.preference.MultiSelectListPreference;
@@ -129,15 +128,15 @@ public class FragmentSettings extends XpPreferenceFragment implements ICanPressB
         });
         findPreference(FgConst.PREF_PIN_LOCK_ENABLE).setOnPreferenceChangeListener((preference, value) -> {
             boolean isChecked = ((SwitchPreference) preference).isChecked();
-            Intent intent = new Intent(activities[0], CustomPinActivity.class);
-            intent.putExtra(AppLock.EXTRA_TYPE, !isChecked ? AppLock.ENABLE_PINLOCK : AppLock.DISABLE_PINLOCK);
+            Intent intent = new Intent(activities[0], PinActivity.class);
+            intent.putExtra(PinActivity.EXTRA_MODE, !isChecked ? PinActivity.MODE_ENABLE : PinActivity.MODE_DISABLE);
             activities[0].startActivityForResult(intent, !isChecked ? REQUEST_CODE_ENABLE : REQUEST_CODE_DISABLE);
             return false;
         });
         findPreference("change_pin").setOnPreferenceClickListener(preference -> {
             if (((SwitchPreference) FragmentSettings.this.findPreference(FgConst.PREF_PIN_LOCK_ENABLE)).isChecked()) {
-                Intent intent = new Intent(activities[0], CustomPinActivity.class);
-                intent.putExtra(AppLock.EXTRA_TYPE, AppLock.CHANGE_PIN);
+                Intent intent = new Intent(activities[0], PinActivity.class);
+                intent.putExtra(PinActivity.EXTRA_MODE, PinActivity.MODE_CHANGE);
                 activities[0].startActivity(intent);
                 return true;
             } else {
@@ -338,11 +337,11 @@ public class FragmentSettings extends XpPreferenceFragment implements ICanPressB
     }
 
     private boolean updateAndReturnPinLockState() {
-        LockManager lockManager = LockManager.getInstance();
-        boolean pinEnabled = lockManager.getAppLock().isPasscodeSet();
+        boolean pinEnabled = PinLockManager.isEnabled(Objects.requireNonNull(getContext()));
         ((SwitchPreference) findPreference(FgConst.PREF_PIN_LOCK_ENABLE)).setChecked(pinEnabled);
         getPreferenceScreen().findPreference("change_pin").setVisible(pinEnabled);
         getPreferenceScreen().findPreference(FgConst.PREF_PIN_LENGTH).setVisible(!pinEnabled);
+        findPreference(PinActivity.PREF_PIN_FINGERPRINT).setEnabled(pinEnabled);
         return pinEnabled;
     }
 
@@ -381,10 +380,7 @@ public class FragmentSettings extends XpPreferenceFragment implements ICanPressB
                         bindPreferenceSummaryToValue(findPreference(FgConst.PREF_DEFAULT_DEPARTMENT));
                     }
                     if (key.equals(FgConst.PREF_PIN_LOCK_TIMEOUT)) {
-                        long timeout = Long.parseLong(prefs.getString(FgConst.PREF_PIN_LOCK_TIMEOUT, "10"))*1000;
-                        LockManager lockManager = LockManager.getInstance();
-                        lockManager.getAppLock().setTimeout(timeout);
-                        lockManager.getAppLock().setOnlyBackgroundTimeout(true);
+                        // PinLockManager читает таймаут из настроек при каждом уходе приложения в фон
                         bindPreferenceSummaryToValue(findPreference(key));
                     }
                 }

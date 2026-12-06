@@ -13,12 +13,12 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.appcompat.widget.Toolbar;
 import androidx.preference.PreferenceManager;
 
 //import com.arellomobile.mvp.MvpDelegate;
-import com.github.omadahealth.lollipin.lib.PinCompatActivity;
 import com.yoshione.fingen.ActivityMain;
 import com.yoshione.fingen.BuildConfig;
 import com.yoshione.fingen.FGApplication;
@@ -38,7 +38,7 @@ import io.reactivex.disposables.Disposable;
  * Created by slv on 18.11.2015.
  *
  */
-public abstract class ToolbarActivity extends PinCompatActivity implements IUnsubscribeOnDestroy {
+public abstract class ToolbarActivity extends AppCompatActivity implements IUnsubscribeOnDestroy {
 //    private MvpDelegate<? extends ToolbarActivity> mMvpDelegate;
 
     protected final String TAG = this.getClass().getName();

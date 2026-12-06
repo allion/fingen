@@ -303,7 +303,23 @@ public class ActivityMain extends ToolbarActivity {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQUEST_CODE_POST_NOTIFICATIONS);
         }
 
+        checkPinResetNotice();
+
         mPreferences.registerOnSharedPreferenceChangeListener(sharedPreferenceChangeListener);
+    }
+
+    /**
+     * Одноразовое уведомление: PIN старой библиотеки блокировки сброшен (см. PinLockManager.init)
+     */
+    private void checkPinResetNotice() {
+        if (!mPreferences.getBoolean(FgConst.PREF_PIN_RESET_NOTICE_PENDING, false)) {
+            return;
+        }
+        mPreferences.edit().putBoolean(FgConst.PREF_PIN_RESET_NOTICE_PENDING, false).apply();
+        new AlertDialog.Builder(this)
+                .setMessage(R.string.msg_pin_reset_notice)
+                .setPositiveButton(android.R.string.ok, null)
+                .show();
     }
 
     @Override

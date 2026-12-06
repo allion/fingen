@@ -12,6 +12,7 @@ import android.widget.ViewSwitcher;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatTextView;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.widget.TextViewCompat;
@@ -21,11 +22,9 @@ import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
 
-import com.github.omadahealth.lollipin.lib.PinCompatActivity;
-
 import net.xpece.android.support.preference.PreferenceScreenNavigationStrategy;
 
-public class ActivitySettings extends PinCompatActivity  implements
+public class ActivitySettings extends AppCompatActivity implements
         PreferenceFragmentCompat.OnPreferenceStartScreenCallback,
         PreferenceFragmentCompat.OnPreferenceDisplayDialogCallback,
         FragmentManager.OnBackStackChangedListener,

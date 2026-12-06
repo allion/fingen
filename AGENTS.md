@@ -32,6 +32,16 @@ permissionsdispatcher 3.1.0, androidx (через jetifier).
 5. Debug-сборка собирается как ОСНОВНОЕ приложение: пакет
    `com.yoshione.fingen`, имя «Fingen-X». Поверх сборки 4PDA не встанет
    (другая подпись) — нужна переустановка с бэкапом/восстановлением.
+6. PIN-защита: собственный пакет `lock/` (PinLockManager + PinActivity)
+   вместо библиотеки lollipin 2.1.0 (падала на современном Android).
+   Хранение — salted SHA-256 в prefs; таймаут блокировки читается из
+   `pin_lock_timeout` при каждом уходе в фон. Опциональная разблокировка
+   по отпечатку (androidx.biometric, переключатель `pin_fingerprint` в
+   Настройки → Безопасность). PIN от lollipin НЕ мигрирует: при первом
+   запуске флаг сбрасывается, пользователю показывается разовое
+   уведомление (msg_pin_reset_notice, флаг PREF_PIN_RESET_NOTICE_PENDING),
+   PIN задаётся заново. ToolbarActivity/ActivitySettings наследуют
+   AppCompatActivity (PinCompatActivity больше не существует).
 
 Рабочая папка над проектом: `..` — там лежат патчи (`fingen-x-*.patch`),
 APK и `fingen-x-plans.md` (план доработок, сверяйся с ним).
@@ -100,8 +110,7 @@ SHA-256 `91:e5:32:33:12:95:1e:b0:ae:be:15:f6:7d:47:95:e5:ce:4e:6e:4b:11:57:58:d6
 **Зависимости и сеть.** Артефакты `colorpicker`, `support-preference`,
 `support-spinner` завендорены в `local-repo/` (на публичных репо их нет или
 они flaky). `RippleView` (com.andexert.library) завендорен исходником в
-`app/src/main/java/com/andexert/library/` — jitpack-артефакт недоступен,
-в lollipin он исключён через exclude в `app/build.gradle`.
+`app/src/main/java/com/andexert/library/` — jitpack-артефакт недоступен.
 
 **compileSdk 33, НЕ выше.** Встроенный в AGP 4.0.1 aapt2 не читает
 resources.arsc платформ API 34+ («RES_TABLE_TYPE_TYPE entry offsets overlap»).

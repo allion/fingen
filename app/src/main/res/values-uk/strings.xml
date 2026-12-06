@@ -2126,4 +2126,9 @@
     <string name="pref_title_battery_optimization" formatted="false">Оптимізація батареї</string>
     <string name="pref_summary_battery_optimization_ignored" formatted="false">Вимкнено — застосунок працює у фоні без обмежень</string>
     <string name="pref_summary_battery_optimization_active" formatted="false">Увімкнено — натисніть, щоб вимкнути</string>
+    <string name="pin_code_wrong" formatted="false">Невірний PIN</string>
+    <string name="pin_code_mismatch" formatted="false">PIN-коди не збігаються</string>
+    <string name="msg_pin_reset_notice" formatted="false">PIN-захист скинуто після оновлення застосунку. Увімкніть його знову в налаштуваннях.</string>
+    <string name="pref_title_pin_fingerprint" formatted="false">Відбиток пальця</string>
+    <string name="pref_summary_pin_fingerprint" formatted="false">Розблокування за відбитком замість PIN-коду</string>
 </resources>

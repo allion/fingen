@@ -24,7 +24,6 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.preference.PreferenceManager;
 
 import com.evernote.android.job.JobManager;
-import com.github.omadahealth.lollipin.lib.managers.LockManager;
 import com.yoshione.fingen.backup.BackupJob;
 import com.yoshione.fingen.backup.BackupJobCreator;
 import com.yoshione.fingen.backup.BackupTestJobCreator;
@@ -32,8 +31,8 @@ import com.yoshione.fingen.di.AppComponent;
 import com.yoshione.fingen.di.DaggerAppComponent;
 import com.yoshione.fingen.di.modules.ContextModule;
 import com.yoshione.fingen.interfaces.ISyncAnimMethods;
+import com.yoshione.fingen.lock.PinLockManager;
 import com.yoshione.fingen.receivers.CustomIntentReceiver;
-import com.yoshione.fingen.widgets.CustomPinActivity;
 
 import java.lang.ref.WeakReference;
 
@@ -106,15 +105,8 @@ public class FGApplication extends Application implements ISyncAnimMethods {
 
         mAppPaused = true;
 
-        LockManager<CustomPinActivity> lockManager = LockManager.getInstance();
-        lockManager.enableAppLock(this, CustomPinActivity.class);
-        lockManager.getAppLock().setOnlyBackgroundTimeout(true);
-        lockManager.getAppLock().setLogoId(R.drawable.ic_main);
-        long timeout = Long.parseLong(
-                PreferenceManager.getDefaultSharedPreferences(getApplicationContext()).getString(
-                        FgConst.PREF_PIN_LOCK_TIMEOUT, "10"))*1000;
-        lockManager.getAppLock().setTimeout(timeout);
-        lockManager.getAppLock().setOnlyBackgroundTimeout(true);
+        // PIN-защита: собственный менеджер вместо библиотеки lollipin (падала на современном Android)
+        PinLockManager.init(this);
 
         registerActivityLifecycleCallbacks(new FgActivityLifecycleCallbacks());
 

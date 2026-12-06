@@ -2256,4 +2256,9 @@
     <string name="pref_title_battery_optimization" formatted="false">Оптимизация батареи</string>
     <string name="pref_summary_battery_optimization_ignored" formatted="false">Отключена — приложение работает в фоне без ограничений</string>
     <string name="pref_summary_battery_optimization_active" formatted="false">Включена — нажмите, чтобы отключить</string>
+    <string name="pin_code_wrong" formatted="false">Неверный PIN</string>
+    <string name="pin_code_mismatch" formatted="false">PIN-коды не совпадают</string>
+    <string name="msg_pin_reset_notice" formatted="false">PIN-защита сброшена после обновления приложения. Включите её заново в настройках.</string>
+    <string name="pref_title_pin_fingerprint" formatted="false">Отпечаток пальца</string>
+    <string name="pref_summary_pin_fingerprint" formatted="false">Разблокировка по отпечатку вместо PIN-кода</string>
 </resources>

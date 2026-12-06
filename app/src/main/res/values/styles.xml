@@ -1,6 +1,6 @@
 <resources>
 
-    <!-- Тема-заглушка: манифест библиотеки lollipin ссылается на @style/AppTheme -->
+    <!-- Тема-заглушка @style/AppTheme (осталась от библиотеки lollipin, может использоваться сторонними манифестами) -->
     <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar"/>
 
     <style name="splashScreenTheme" parent="AppThemeLight">
