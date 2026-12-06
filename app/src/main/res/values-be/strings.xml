@@ -2131,4 +2131,5 @@
     <string name="msg_pin_reset_notice" formatted="false">PIN-абарона скінута пасля абнаўлення праграмы. Уключыце яе зноў у наладах.</string>
     <string name="pref_title_pin_fingerprint" formatted="false">Адбітак пальца</string>
     <string name="pref_summary_pin_fingerprint" formatted="false">Разблакаванне па адбітку замест PIN-кода</string>
+    <string name="action_show_ignored" formatted="false">Паказваць ігнараваныя</string>
 </resources>

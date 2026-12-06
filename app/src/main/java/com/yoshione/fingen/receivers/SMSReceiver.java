@@ -220,6 +220,15 @@ public class SMSReceiver extends BroadcastReceiver {
                     e.printStackTrace();
                 }
             }
+        } else {
+            // Маркер игнора (коды подтверждения, пароли и т.п.):
+            // транзакцию не создаём, но сохраняем сообщение в журнал игнорируемых
+            sms.setIgnored(true);
+            try {
+                SmsDAO.getInstance(context).createModel(sms);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
     }
 

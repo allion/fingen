@@ -15,4 +15,9 @@
         android:id="@+id/action_import"
         app:showAsAction="always"
         android:title="@string/act_import"/>
+    <item
+        android:id="@+id/action_show_ignored"
+        android:checkable="true"
+        app:showAsAction="never"
+        android:title="@string/action_show_ignored"/>
 </menu>

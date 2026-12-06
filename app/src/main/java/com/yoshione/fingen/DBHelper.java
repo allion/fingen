@@ -82,7 +82,7 @@ public class DBHelper extends SQLiteOpenHelper implements BaseColumns {
     private static final String DATABASE_ORIGIN_NAME = "origin_fingen.db";
     private static final int DATABASE_ORIGIN_VERSION = 35;
     private static final String DATABASE_NAME = "fingen.db";
-    public static final int DATABASE_VERSION = 37;
+    public static final int DATABASE_VERSION = 38;
     public static final String TAG = "DBHelper";
 
     //common fields
@@ -262,6 +262,10 @@ public class DBHelper extends SQLiteOpenHelper implements BaseColumns {
         if (oldVersion < 34) { UpdateHelper.update33(db); }
         if (oldVersion < 36) { UpdateHelper.update35(db); }
         if (oldVersion < 37) { UpdateHelper.update36(db); }
+        if (oldVersion < 38) {
+            // Журнал игнорируемых сообщений: флаг в log_Incoming_SMS
+            db.execSQL("ALTER TABLE " + SmsDAO.TABLE + " ADD COLUMN " + SmsDAO.COL_IGNORED + " INTEGER NOT NULL DEFAULT 0");
+        }
         if (oldVersion < 25) {
             try {
                 updateRunningBalance(db);

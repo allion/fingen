@@ -17,6 +17,7 @@ public class Sms extends BaseModel implements IAbstractModel {
     private Date mDateTime;
     private long mSenderId;
     private String mBody;
+    private boolean mIgnored = false;
 
     public Sms() {
         super();
@@ -75,6 +76,14 @@ public class Sms extends BaseModel implements IAbstractModel {
         return mBody;
     }
 
+    public boolean isIgnored() {
+        return mIgnored;
+    }
+
+    public void setIgnored(boolean ignored) {
+        mIgnored = ignored;
+    }
+
     public void setmBody(String mBody) {
         this.mBody = mBody;
     }
@@ -105,6 +114,7 @@ public class Sms extends BaseModel implements IAbstractModel {
         dest.writeLong(this.mDateTime != null ? this.mDateTime.getTime() : -1);
         dest.writeLong(this.mSenderId);
         dest.writeString(this.mBody);
+        dest.writeInt(this.mIgnored ? 1 : 0);
     }
 
     protected Sms(Parcel in) {
@@ -113,6 +123,7 @@ public class Sms extends BaseModel implements IAbstractModel {
         this.mDateTime = tmpMDateTime == -1 ? null : new Date(tmpMDateTime);
         this.mSenderId = in.readLong();
         this.mBody = in.readString();
+        this.mIgnored = in.readInt() == 1;
     }
 
     public static final Creator<Sms> CREATOR = new Creator<Sms>() {
@@ -134,6 +145,7 @@ public class Sms extends BaseModel implements IAbstractModel {
         values.put(SmsDAO.COL_DATE_TIME, getmDateTimeAsStringForSql());
         values.put(SmsDAO.COL_SENDER, getSenderId());
         values.put(SmsDAO.COL_BODY, getmBody());
+        values.put(SmsDAO.COL_IGNORED, isIgnored() ? 1 : 0);
         return values;
     }
 

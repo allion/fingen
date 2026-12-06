@@ -32,8 +32,9 @@ permissionsdispatcher 3.1.0, androidx (через jetifier).
 5. Debug-сборка собирается как ОСНОВНОЕ приложение: пакет
    `com.yoshione.fingen`, имя «Fingen-X». Поверх сборки 4PDA не встанет
    (другая подпись) — нужна переустановка с бэкапом/восстановлением.
-6. PIN-защита: собственный пакет `lock/` (PinLockManager + PinActivity)
-   вместо библиотеки lollipin 2.1.0 (падала на современном Android).
+6. PIN-защита: собственный пакет `lock/` (PinLockManager + PinActivity),
+   портированный из форка note-do/fingen, вместо библиотеки lollipin 2.1.0
+   (падала на современном Android).
    Хранение — salted SHA-256 в prefs; таймаут блокировки читается из
    `pin_lock_timeout` при каждом уходе в фон. Опциональная разблокировка
    по отпечатку (androidx.biometric, переключатель `pin_fingerprint` в
@@ -42,6 +43,13 @@ permissionsdispatcher 3.1.0, androidx (через jetifier).
    уведомление (msg_pin_reset_notice, флаг PREF_PIN_RESET_NOTICE_PENDING),
    PIN задаётся заново. ToolbarActivity/ActivitySettings наследуют
    AppCompatActivity (PinCompatActivity больше не существует).
+7. Журнал игнорируемых сообщений: SMS/пуши, отсеченные маркерами игнора
+   (коды подтверждения), сохраняются в `log_Incoming_SMS` с флагом
+   `Ignored=1` (миграция БД на версию 38 — ALTER TABLE, см. DBHelper).
+   Во «Входящих» по умолчанию скрыты; переключатель «Показывать
+   игнорируемые» в меню ActivitySmsList (pref `inbox_show_ignored`),
+   в списке приглушены (alpha 0.45). Бейдж входящих считает только
+   `getActiveModels()` (Ignored=0).
 
 Рабочая папка над проектом: `..` — там лежат патчи (`fingen-x-*.patch`),
 APK и `fingen-x-plans.md` (план доработок, сверяйся с ним).

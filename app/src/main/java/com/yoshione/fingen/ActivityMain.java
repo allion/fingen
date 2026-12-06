@@ -958,7 +958,7 @@ public class ActivityMain extends ToolbarActivity {
     private void updateCounters() {
         Thread t = new Thread(() -> {
             try {
-                mUnreadSms = mSmsDAO.get().getAllModels().size();
+                mUnreadSms = mSmsDAO.get().getActiveModels().size();
             } catch (Exception e) {
                 mUnreadSms = 0;
             }

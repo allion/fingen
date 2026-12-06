@@ -2131,4 +2131,5 @@
     <string name="msg_pin_reset_notice" formatted="false">PIN-захист скинуто після оновлення застосунку. Увімкніть його знову в налаштуваннях.</string>
     <string name="pref_title_pin_fingerprint" formatted="false">Відбиток пальця</string>
     <string name="pref_summary_pin_fingerprint" formatted="false">Розблокування за відбитком замість PIN-коду</string>
+    <string name="action_show_ignored" formatted="false">Показувати ігноровані</string>
 </resources>

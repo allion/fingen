@@ -81,6 +81,8 @@ public class AdapterSms extends RecyclerView.Adapter {
                 DateTimeFormatter.getInstance(context).getTimeShortString(sms.getmDateTime()));
         svh.textViewDate.setText(date);
         svh.textViewBody.setText(sms.getmBody());
+        // Игнорируемые (коды подтверждения и т.п.) показываем приглушёнными
+        svh.itemView.setAlpha(sms.isIgnored() ? 0.45f : 1.0f);
     }
 
     @Override

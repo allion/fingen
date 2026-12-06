@@ -26,6 +26,8 @@ import com.yoshione.fingen.utils.PrefUtils;
 import com.yoshione.fingen.utils.RequestCodes;
 import com.yoshione.fingen.widgets.ContextMenuRecyclerView;
 
+import androidx.preference.PreferenceManager;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -66,7 +68,7 @@ public class FragmentSmsList extends Fragment {
 
         RecyclerView.LayoutManager mLayoutManager = new LinearLayoutManager(getContext(), LinearLayoutManager.VERTICAL, false);
 
-        mAdapter = new AdapterSms(SmsDAO.getInstance(getActivity()).getAllModels(), getActivity());
+        mAdapter = new AdapterSms(loadSmsList(), getActivity());
         mAdapter.setSmsEventsListener(view1 -> {
             int position = mRecyclerView.getChildAdapterPosition(view1);
             Intent intent = new Intent(FragmentSmsList.this.getActivity(), ActivityEditTransaction.class);
@@ -87,7 +89,7 @@ public class FragmentSmsList extends Fragment {
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == RequestCodes.REQUEST_CODE_EDIT_TRANSACTION & resultCode == Activity.RESULT_OK) {
-            int smsListSize = SmsDAO.getInstance(getActivity()).getAllModels().size();
+            int smsListSize = SmsDAO.getInstance(getActivity()).getActiveModels().size();
             if (smsListSize == 0) {
                 getActivity().finish();
             } else {
@@ -169,9 +171,16 @@ public class FragmentSmsList extends Fragment {
 
     private void fullUpdate(){
         new Thread(() -> mRecyclerView.post(() -> {
-            mAdapter.setSmsList(SmsDAO.getInstance(FragmentSmsList.this.getActivity()).getAllModels());
+            mAdapter.setSmsList(loadSmsList());
             mAdapter.notifyDataSetChanged();
         })).start();
 
+    }
+
+    private List<Sms> loadSmsList() {
+        SmsDAO smsDAO = SmsDAO.getInstance(getActivity());
+        boolean showIgnored = PreferenceManager.getDefaultSharedPreferences(Objects.requireNonNull(getActivity()))
+                .getBoolean(FgConst.PREF_INBOX_SHOW_IGNORED, false);
+        return showIgnored ? smsDAO.getAllModels() : smsDAO.getActiveModels();
     }
 }

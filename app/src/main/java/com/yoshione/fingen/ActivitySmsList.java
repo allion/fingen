@@ -5,11 +5,15 @@ import android.content.ClipboardManager;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.Menu;
+import android.view.MenuItem;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
 import android.widget.Toast;
+import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AlertDialog;
+
+import androidx.preference.PreferenceManager;
 
 import com.yoshione.fingen.dao.SendersDAO;
 import com.yoshione.fingen.model.Sender;
@@ -17,10 +21,15 @@ import com.yoshione.fingen.model.Sms;
 import com.yoshione.fingen.model.Transaction;
 import com.yoshione.fingen.utils.RequestCodes;
 import com.yoshione.fingen.utils.SmsParser;
+import com.yoshione.fingen.interfaces.IAbstractModel;
+import com.yoshione.fingen.model.Events;
 import com.yoshione.fingen.widgets.ToolbarActivity;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+
+import org.greenrobot.eventbus.EventBus;
 
 public class ActivitySmsList extends ToolbarActivity {
 
@@ -63,6 +72,20 @@ public class ActivitySmsList extends ToolbarActivity {
 
         menu.findItem(R.id.action_paste).setOnMenuItemClickListener(item -> {
             ActivitySmsList.this.pasteSms();
+            return true;
+        });
+
+        // Переключатель «Показывать игнорируемые» (коды подтверждения и т.п.)
+        MenuItem showIgnored = menu.findItem(R.id.action_show_ignored);
+        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+        showIgnored.setChecked(prefs.getBoolean(FgConst.PREF_INBOX_SHOW_IGNORED, false));
+        showIgnored.setOnMenuItemClickListener(item -> {
+            boolean newValue = !item.isChecked();
+            prefs.edit().putBoolean(FgConst.PREF_INBOX_SHOW_IGNORED, newValue).apply();
+            item.setChecked(newValue);
+            // Уведомляем фрагмент списка о необходимости обновиться
+            EventBus.getDefault().postSticky(new Events.EventOnModelChanged(
+                    new ArrayList<>(), IAbstractModel.MODEL_TYPE_SMS, Events.MODEL_CHANGED));
             return true;
         });
         return true;
