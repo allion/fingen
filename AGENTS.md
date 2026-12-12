@@ -38,7 +38,10 @@ permissionsdispatcher 3.1.0, androidx (через jetifier).
    Хранение — salted SHA-256 в prefs; таймаут блокировки читается из
    `pin_lock_timeout` при каждом уходе в фон. Опциональная разблокировка
    по отпечатку (androidx.biometric, переключатель `pin_fingerprint` в
-   Настройки → Безопасность). PIN от lollipin НЕ мигрирует: при первом
+   Настройки → Безопасность). На экране разблокировки под клавиатурой —
+   кнопка повторного вызова BiometricPrompt (`onFingerprintClick`,
+   квадратная ячейка 80dp в сетке клавиатуры с векторной иконкой
+   `drawable/ic_fingerprint`). PIN от lollipin НЕ мигрирует: при первом
    запуске флаг сбрасывается, пользователю показывается разовое
    уведомление (msg_pin_reset_notice, флаг PREF_PIN_RESET_NOTICE_PENDING),
    PIN задаётся заново. ToolbarActivity/ActivitySettings наследуют
@@ -49,7 +52,10 @@ permissionsdispatcher 3.1.0, androidx (через jetifier).
    Во «Входящих» по умолчанию скрыты; переключатель «Показывать
    игнорируемые» в меню ActivitySmsList (pref `inbox_show_ignored`),
    в списке приглушены (alpha 0.45). Бейдж входящих считает только
-   `getActiveModels()` (Ignored=0).
+   `getActiveModels()` (Ignored=0). Пункт контекстного меню «Игнорировать»
+   (context_menu_sms_list.xml) на сообщении: переносит его в игнорируемые
+   и добавляет текст тела как маркер игнора в ref_Sms_Parser_Patterns
+   (UNIQUE ON CONFLICT REPLACE — дубликаты не плодятся).
 
 Рабочая папка над проектом: `..` — там лежат патчи (`fingen-x-*.patch`),
 APK и `fingen-x-plans.md` (план доработок, сверяйся с ним).

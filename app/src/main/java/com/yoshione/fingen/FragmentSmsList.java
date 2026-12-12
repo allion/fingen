@@ -18,12 +18,15 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.yoshione.fingen.adapter.AdapterSms;
 import com.yoshione.fingen.dao.SmsDAO;
+import com.yoshione.fingen.dao.SmsMarkersDAO;
 import com.yoshione.fingen.interfaces.IAbstractModel;
 import com.yoshione.fingen.model.Events;
 import com.yoshione.fingen.model.Sms;
+import com.yoshione.fingen.model.SmsMarker;
 import com.yoshione.fingen.model.Transaction;
 import com.yoshione.fingen.utils.PrefUtils;
 import com.yoshione.fingen.utils.RequestCodes;
+import com.yoshione.fingen.utils.SmsParser;
 import com.yoshione.fingen.widgets.ContextMenuRecyclerView;
 
 import androidx.preference.PreferenceManager;
@@ -117,6 +120,25 @@ public class FragmentSmsList extends Fragment {
                 Intent intent = new Intent(getActivity(), ActivityEditTransaction.class);
                 intent.putExtra("sms", smsDAO.getSmsByID(info.id));
                 startActivityForResult(intent, RequestCodes.REQUEST_CODE_EDIT_TRANSACTION);
+                break;
+            }
+            case R.id.action_ignore:{
+                Sms sms = smsDAO.getSmsByID(info.id);
+                // Добавляем текст сообщения в справочник маркеров игнора —
+                // такие сообщения больше не будут попадать во входящие
+                try {
+                    SmsMarkersDAO.getInstance(getActivity()).createModel(
+                            new SmsMarker(-1, SmsParser.MARKER_TYPE_IGNORE, "Ignore", sms.getmBody()));
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+                sms.setIgnored(true);
+                try {
+                    smsDAO.createModel(sms);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+                fullUpdate();
                 break;
             }
             case R.id.action_delete:{

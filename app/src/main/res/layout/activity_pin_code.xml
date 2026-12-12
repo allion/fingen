@@ -31,10 +31,16 @@
         android:textColor="@android:color/holo_red_light"
         android:visibility="invisible" />
 
+    <!-- Растяжимый разделитель: клавиатура прижата к нижней границе экрана -->
+    <View
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
     <GridLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
+        android:layout_marginBottom="16dp"
         android:columnCount="3">
 
         <Button android:layout_width="80dp" android:layout_height="80dp" android:onClick="onKeyClick" android:tag="1" android:text="1" />
@@ -49,6 +55,18 @@
         <Space android:layout_width="80dp" android:layout_height="80dp" />
         <Button android:layout_width="80dp" android:layout_height="80dp" android:onClick="onKeyClick" android:tag="0" android:text="0" />
         <Button android:layout_width="80dp" android:layout_height="80dp" android:onClick="onKeyClick" android:tag="del" android:text="⌫" />
+        <Space android:layout_width="80dp" android:layout_height="80dp" />
+        <Button
+            android:id="@+id/pin_code_fingerprint_button"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
+            android:gravity="center"
+            android:drawableTop="@drawable/ic_fingerprint"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp"
+            android:onClick="onFingerprintClick"
+            android:visibility="gone"/>
+        <Space android:layout_width="80dp" android:layout_height="80dp" />
     </GridLayout>
 
 </LinearLayout>

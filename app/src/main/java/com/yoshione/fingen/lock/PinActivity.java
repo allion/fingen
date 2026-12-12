@@ -78,6 +78,13 @@ public class PinActivity extends AppCompatActivity {
         });
 
         if (mMode == MODE_UNLOCK && isFingerprintAllowed()) {
+            findViewById(R.id.pin_code_fingerprint_button).setVisibility(View.VISIBLE);
+            showFingerprintPrompt();
+        }
+    }
+
+    public void onFingerprintClick(View view) {
+        if (mMode == MODE_UNLOCK && isFingerprintAllowed()) {
             showFingerprintPrompt();
         }
     }
