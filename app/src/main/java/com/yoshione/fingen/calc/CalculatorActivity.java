@@ -3,6 +3,7 @@ package com.yoshione.fingen.calc;
 import android.content.Intent;
 import android.os.Bundle;
 import androidx.core.content.ContextCompat;
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
 import android.text.InputFilter;
 import android.text.TextUtils;
 import android.view.Menu;
@@ -403,10 +404,6 @@ public class CalculatorActivity extends ToolbarActivity {
         String result = mNumberInputText.getText().toString().replaceAll(" ", "");
 
         Intent broadcastIntent = new Intent(FgConst.ACT_CALC_DONE);
-        // Android 14+: неявный broadcast не доходит до RECEIVER_NOT_EXPORTED.
-        // Ограничиваем доставку своим приложением, чтобы результат калькулятора
-        // получил динамический приёмник AmountEditor, а не посторонние приложения.
-        broadcastIntent.setPackage(getPackageName());
 
         Intent resultIntent = new Intent();
 
@@ -415,7 +412,7 @@ public class CalculatorActivity extends ToolbarActivity {
         }
 
         broadcastIntent.putExtra(RESULT, result);
-        sendBroadcast(broadcastIntent);
+        LocalBroadcastManager.getInstance(this).sendBroadcast(broadcastIntent);
         resultIntent.putExtra(RESULT, result);
         setResult(REQUEST_RESULT_SUCCESSFUL, resultIntent);
         finish();

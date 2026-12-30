@@ -4,6 +4,8 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
+import androidx.localbroadcastmanager.content.LocalBroadcastManager;
+
 import com.yoshione.fingen.calc.CalculatorActivity;
 import com.yoshione.fingen.widgets.AmountEditor;
 
@@ -40,6 +42,6 @@ public class CalcReciever extends BroadcastReceiver {
             amount = BigDecimal.ZERO;
         }
         mEditor.setAmount(amount);
-        mContext.unregisterReceiver(this);
+        LocalBroadcastManager.getInstance(mContext).unregisterReceiver(this);
     }
 }
