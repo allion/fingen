@@ -403,7 +403,10 @@ public class CalculatorActivity extends ToolbarActivity {
         String result = mNumberInputText.getText().toString().replaceAll(" ", "");
 
         Intent broadcastIntent = new Intent(FgConst.ACT_CALC_DONE);
-
+        // Android 14+: неявный broadcast не доходит до RECEIVER_NOT_EXPORTED.
+        // Ограничиваем доставку своим приложением, чтобы результат калькулятора
+        // получил динамический приёмник AmountEditor, а не посторонние приложения.
+        broadcastIntent.setPackage(getPackageName());
 
         Intent resultIntent = new Intent();
 

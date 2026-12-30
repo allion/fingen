@@ -56,6 +56,11 @@ permissionsdispatcher 3.1.0, androidx (через jetifier).
    (context_menu_sms_list.xml) на сообщении: переносит его в игнорируемые
    и добавляет текст тела как маркер игнора в ref_Sms_Parser_Patterns
    (UNIQUE ON CONFLICT REPLACE — дубликаты не плодятся).
+8. Возврат результата калькулятора в AmountEditor: `CalculatorActivity`
+   отправляет ACT_CALC_DONE с `setPackage(getPackageName())`. На Android 14+
+   неявный broadcast не доставляется динамическому приёмнику с
+   RECEIVER_NOT_EXPORTED; адресация пакету восстанавливает доставку.
+   Манифестный CalcReciever — `exported=false`, broadcast остаётся внутренним.
 
 Рабочая папка над проектом: `..` — там лежат патчи (`fingen-x-*.patch`),
 APK и `fingen-x-plans.md` (план доработок, сверяйся с ним).

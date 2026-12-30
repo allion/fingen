@@ -142,7 +142,7 @@
             </intent-filter>
         </service>
 
-        <receiver android:name=".receivers.CalcReciever" android:exported="true">
+        <receiver android:name=".receivers.CalcReciever" android:exported="false">
             <intent-filter>
                 <action android:name="com.yoshione.fingen.intent.action.ACT_CALC_DONE"/>
             </intent-filter>
