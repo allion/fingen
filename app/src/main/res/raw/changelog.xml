@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
+    <changelogversion versionName="2.6.4.2-x.19" changeDate=">2026.12.31">
+        <changelogtext>Completed migration to AndroidX without Jetifier; legacy libraries are bundled locally</changelogtext>
+        <changelogtext>Updated SQLite to 3.49.0 with 16 KB alignment for 64-bit native libraries</changelogtext>
+        <changelogtext>Fixed FNS receipt scanning after the toolchain upgrade</changelogtext>
+        <changelogtext>Fixed transaction saving, SQLite locking, and the CursorWindow warning</changelogtext>
+    </changelogversion>
     <changelogversion versionName="2.6.4.2-x.18" changeDate=">2026.12.30">
         <changelogtext>Updated the built-in changelog with FinGen-X releases</changelogtext>
     </changelogversion>

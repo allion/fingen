@@ -92,6 +92,9 @@
 -keepattributes Signature
 # Retain declared checked exceptions for use by a Proxy instance.
 -keepattributes Exceptions
+# R8 full mode: интерфейсы и методы нужны Retrofit при создании Proxy.
+# Иначе Proxy не реализует TicketApi и приложение падает с ClassCastException.
+-keep interface com.yoshione.fingen.fts.api.** { *; }
 
 #evernote.android.job
 -dontwarn com.evernote.android.job.gcm.**

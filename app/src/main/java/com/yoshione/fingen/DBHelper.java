@@ -425,6 +425,10 @@ public class DBHelper extends SQLiteOpenHelper implements BaseColumns {
     }
 
     public static void updateFullNames(String tableName, boolean useFullName, SQLiteDatabase db) {
+        updateFullNames(tableName, useFullName, db, -1);
+    }
+
+    public static void updateFullNames(String tableName, boolean useFullName, SQLiteDatabase db, long rowId) {
         String nameColumn;
         if (tableName.equals(TransactionsDAO.TABLE)) {
             nameColumn = useFullName ? getFullNameColumn(tableName) : TransactionsDAO.COL_COMMENT;
@@ -437,7 +441,14 @@ public class DBHelper extends SQLiteOpenHelper implements BaseColumns {
         } else {
             fields = new String[]{BaseDAO.COL_ID, nameColumn, BaseDAO.COL_SEARCH_STRING};
         }
-        try (Cursor cursor = db.query(tableName, fields, BaseDAO.COL_SYNC_DELETED + " = 0", null, null, null, null)) {
+        String selection = BaseDAO.COL_SYNC_DELETED + " = 0";
+        String[] selectionArgs = null;
+        // Иерархические полные имена могут меняться и у потомков, их обновляем целиком.
+        if (!useFullName && rowId >= 0) {
+            selection += " AND " + BaseDAO.COL_ID + " = ?";
+            selectionArgs = new String[]{String.valueOf(rowId)};
+        }
+        try (Cursor cursor = db.query(tableName, fields, selection, selectionArgs, null, null, null)) {
             ContentValues cv = new ContentValues();
             String translit;
             if (cursor.moveToFirst()) {
@@ -446,8 +457,10 @@ public class DBHelper extends SQLiteOpenHelper implements BaseColumns {
                     if (useFullName) {
                         cv.put(BaseDAO.COL_FULL_NAME, cursor.getString(1));
                     }
-                    translit = Translit.toTranslit(cursor.getString(1).toLowerCase());
-                    if (!cursor.getString(2).equals(translit)) {
+                    String name = cursor.getString(1);
+                    translit = Translit.toTranslit(name == null ? "" : name.toLowerCase());
+                    String searchString = cursor.getString(2);
+                    if (!translit.equals(searchString)) {
                         cv.put(BaseDAO.COL_SEARCH_STRING, translit);
                     }
                     if (cv.size() != 0) {

@@ -170,8 +170,12 @@ public abstract class BaseDAO<T extends IAbstractModel> implements AbstractDAO<T
 
         Cursor cursor = mDatabase.query(getTableName(), null, COL_ID + " < 0", null, null, null, null);
         if (cursor != null) {
-            for (String column : mAllColumns) {
-                mColumnIndexes.put(column, cursor.getColumnIndex(column));
+            try {
+                for (String column : mAllColumns) {
+                    mColumnIndexes.put(column, cursor.getColumnIndex(column));
+                }
+            } finally {
+                cursor.close();
             }
         }
     }
@@ -375,89 +379,94 @@ public abstract class BaseDAO<T extends IAbstractModel> implements AbstractDAO<T
             mDatabase.beginTransaction();
         }
 
-        //<editor-fold desc="Отменяем изменения в кэше балансов, сделанные предыдущей версией транзакции, если она уже была в БД">
+        try {
+            //<editor-fold desc="Отменяем изменения в кэше балансов, сделанные предыдущей версией транзакции, если она уже была в БД">
 
-        if (updateDependencies) {
-            if (mTableName.equals(TransactionsDAO.TABLE) && id >= 0) {
-                Cursor cursor = mDatabase.query(mTableName,
-                        new String[] {
-                                TransactionsDAO.COL_AMOUNT, TransactionsDAO.COL_DATE_TIME, TransactionsDAO.COL_SRC_ACCOUNT,
-                                TransactionsDAO.COL_DEST_ACCOUNT, TransactionsDAO.COL_EXCHANGE_RATE
-                        },
-                        TransactionsDAO.COL_ID + " = " + id, null, null, null, null);
-                if (cursor.getCount() > 0) {
-                    cursor.moveToFirst();
-                    double amount = cursor.getDouble(0);
-                    long dateTime = cursor.getLong(1);
-                    long srcAccountID = cursor.getLong(2);
-                    long destAccountID = cursor.getLong(3);
-                    double exRate = cursor.getDouble(4);
-                    RunningBalanceDAO.updateBalance(mDatabase, true, amount, -1, srcAccountID, id, dateTime);
+            if (updateDependencies) {
+                if (mTableName.equals(TransactionsDAO.TABLE) && id >= 0) {
+                    Cursor cursor = mDatabase.query(mTableName,
+                            new String[] {
+                                    TransactionsDAO.COL_AMOUNT, TransactionsDAO.COL_DATE_TIME, TransactionsDAO.COL_SRC_ACCOUNT,
+                                    TransactionsDAO.COL_DEST_ACCOUNT, TransactionsDAO.COL_EXCHANGE_RATE
+                            },
+                            TransactionsDAO.COL_ID + " = " + id, null, null, null, null);
+                    if (cursor.getCount() > 0) {
+                        cursor.moveToFirst();
+                        double amount = cursor.getDouble(0);
+                        long dateTime = cursor.getLong(1);
+                        long srcAccountID = cursor.getLong(2);
+                        long destAccountID = cursor.getLong(3);
+                        double exRate = cursor.getDouble(4);
+                        RunningBalanceDAO.updateBalance(mDatabase, true, amount, -1, srcAccountID, id, dateTime);
+
+                        if (destAccountID >= 0) {
+                            RunningBalanceDAO.updateBalance(mDatabase, true, amount * exRate, 1, destAccountID, id, dateTime);
+                        }
+                    }
+                    cursor.close();
+                    //Откатываем все изменения, которые были сделаны этой транзакцией
+                }
+            }
+            //</editor-fold>
+
+            if (id < 0) {
+                result = mDatabase.insertOrThrow(mTableName, null, cv);
+            } else {
+                int rowsAffected = mDatabase.update(mTableName, cv, COL_ID + " = " + id, null);
+                if (rowsAffected == 0) {
+                    throw new Exception();
+                }
+                result = id;
+            }
+
+            if (updateDependencies) {
+                //<editor-fold desc="Добавляем сумму транзакции к кэшам балансов">
+                if (mTableName.equals(TransactionsDAO.TABLE)) {
+                    double amount = cv.getAsDouble(TransactionsDAO.COL_AMOUNT);
+                    double exRate = cv.getAsDouble(TransactionsDAO.COL_EXCHANGE_RATE);
+                    long srcAccountID = cv.getAsLong(TransactionsDAO.COL_SRC_ACCOUNT);
+                    long destAccountID = cv.getAsLong(TransactionsDAO.COL_DEST_ACCOUNT);
+                    long dateTime = cv.getAsLong(TransactionsDAO.COL_DATE_TIME);
+
+                    RunningBalanceDAO.updateBalance(mDatabase, false, amount, 1, srcAccountID, result, dateTime);
 
                     if (destAccountID >= 0) {
-                        RunningBalanceDAO.updateBalance(mDatabase, true, amount * exRate, 1, destAccountID, id, dateTime);
+                        RunningBalanceDAO.updateBalance(mDatabase, false, amount * exRate, -1, destAccountID, result, dateTime);
                     }
                 }
-                cursor.close();
-                //Откатываем все изменения, которые были сделаны этой транзакцией
-            }
-        }
-        //</editor-fold>
+                //</editor-fold>
 
-        if (id < 0) {
-            result = mDatabase.insertOrThrow(mTableName, null, cv);
-        } else {
-            int rowsAffected = mDatabase.update(mTableName, cv, COL_ID + " = " + id, null);
-            if (rowsAffected == 0) {
-                mDatabase.endTransaction();
-                throw new Exception();
-            }
-            result = id;
-        }
-
-        if (updateDependencies) {
-            //<editor-fold desc="Добавляем сумму транзакции к кэшам балансов">
-            if (mTableName.equals(TransactionsDAO.TABLE)) {
-                double amount = cv.getAsDouble(TransactionsDAO.COL_AMOUNT);
-                double exRate = cv.getAsDouble(TransactionsDAO.COL_EXCHANGE_RATE);
-                long srcAccountID = cv.getAsLong(TransactionsDAO.COL_SRC_ACCOUNT);
-                long destAccountID = cv.getAsLong(TransactionsDAO.COL_DEST_ACCOUNT);
-                long dateTime = cv.getAsLong(TransactionsDAO.COL_DATE_TIME);
-
-                RunningBalanceDAO.updateBalance(mDatabase, false, amount, 1, srcAccountID, result, dateTime);
-
-                if (destAccountID >= 0) {
-                    RunningBalanceDAO.updateBalance(mDatabase, false, amount * exRate, -1, destAccountID, result, dateTime);
+                //<editor-fold desc="Обновляем поисковые строки транслитом и полные имена сущностей">
+                switch (mTableName) {
+                    case CategoriesDAO.TABLE:
+                    case PayeesDAO.TABLE:
+                    case ProjectsDAO.TABLE:
+                    case LocationsDAO.TABLE:
+                    case DepartmentsDAO.TABLE:
+                        DBHelper.updateFullNames(mTableName, true, mDatabase, result);
+                        break;
+                    case AccountsDAO.TABLE:
+                    case TemplatesDAO.TABLE:
+                    case SimpleDebtsDAO.TABLE:
+                    case TransactionsDAO.TABLE:
+                    case ProductsDAO.TABLE:
+                        DBHelper.updateFullNames(mTableName, false, mDatabase, result);
+                        break;
                 }
+                //</editor-fold>
             }
-            //</editor-fold>
 
-            //<editor-fold desc="Обновляем поисковые строки транслитом и полные имена сущностей">
-            switch (mTableName) {
-                case CategoriesDAO.TABLE:
-                case PayeesDAO.TABLE:
-                case ProjectsDAO.TABLE:
-                case LocationsDAO.TABLE:
-                case DepartmentsDAO.TABLE:
-                    DBHelper.updateFullNames(mTableName, true, mDatabase);
-                    break;
-                case AccountsDAO.TABLE:
-                case TemplatesDAO.TABLE:
-                case SimpleDebtsDAO.TABLE:
-                case TransactionsDAO.TABLE:
-                case ProductsDAO.TABLE:
-                    DBHelper.updateFullNames(mTableName, false, mDatabase);
-                    break;
+            if (!inTransaction) {
+                mDatabase.setTransactionSuccessful();
             }
-            //</editor-fold>
-        }
 
-        if (!inTransaction) {
-            mDatabase.setTransactionSuccessful();
-            mDatabase.endTransaction();
+            return result;
+        } finally {
+            // Иначе после исключения соединение остаётся занятым и блокирует остальные потоки.
+            if (!inTransaction) {
+                mDatabase.endTransaction();
+            }
         }
-
-        return result;
     }
 
     synchronized void bulkUpdateItem(String where, ContentValues contentValues, boolean resetTS) {

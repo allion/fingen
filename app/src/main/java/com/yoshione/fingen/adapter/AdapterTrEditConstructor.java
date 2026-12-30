@@ -22,7 +22,7 @@ import java.util.List;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
-import eu.davidea.flipview.FlipView;
+import com.yoshione.fingen.widgets.FlipView;
 
 public class AdapterTrEditConstructor extends RecyclerView.Adapter implements ItemTouchHelperAdapter {
     private final OnStartDragListener mDragStartListener;

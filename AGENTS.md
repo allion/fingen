@@ -13,8 +13,10 @@
 
 Форк FinGen (учёт расходов, парсинг банковских SMS) на базе ветки `private`
 репозитория XaBbl4/fingen (линейка версий 2.6.4.2-x.* с 4PDA). Оригинал:
-YoshiOne/fingen. Стек: Java 8, AGP 4.0.1, Gradle 6.1.1, ButterKnife, Dagger 2.16,
-permissionsdispatcher 3.1.0, androidx (через jetifier).
+YoshiOne/fingen. В ветке `toolchain-upgrade`: байткод Java 8, JDK 21,
+Gradle 8.7, AGP 8.5.2, ButterKnife 10.2.3, Dagger 2.60.1,
+PermissionsDispatcher 4.9.2, AndroidX без Jetifier (18 старых AAR преобразованы
+автономным Jetifier и завендорены в `local-repo/`).
 
 Отличия этой сборки от апстрима:
 1. Модернизация под современный Android (targetSdk 34) — см. ниже инварианты.
@@ -74,24 +76,78 @@ APK и `fingen-x-plans.md` (план доработок, сверяйся с н�
 
 ## Тулчейн (Windows, Git Bash)
 
-Далее `<TOOLCHAIN>` — папка с инструментами сборки на машине разработчика
-(напр. `%USERPROFILE%\.android-app-building\toolchain\`), в ней:
-- `jdk-8` (Temurin 8u514) — единственная подходящая JDK (Gradle 6.1.1).
-- `sdk/` — platforms: android-28, android-29, android-33, android-36;
-  build-tools: 28.0.3, 29.0.2 (используется), 36.x (aapt для проверок).
+Ветка `toolchain-upgrade`: Gradle 8.7, AGP 8.5.2, JDK 21,
+compileSdk 36, build-tools 36.1.0. minSdk 21, targetSdk 34 и байткод Java 8
+сохранены. `android.enableJetifier=false`: 18 старых AAR один раз преобразованы
+автономным Jetifier и завендорены в `local-repo/`, у 15 локальных POM
+support-зависимости заменены на AndroidX-координаты. Не перезаписывать эти
+AAR/POM исходными upstream-версиями и не возвращать глобальную подстановку
+зависимостей. Внешний `eu.davidea:flipview` заменён внутренним
+`widgets/FlipView`; его XML-атрибуты и ресурсы анимации удалены из layout.
+ButterKnife обновлён до 10.2.3, Dagger — до 2.60.1,
+PermissionsDispatcher — до 4.9.2 (группа `com.github.permissions-dispatcher`).
+На Pixel 8 Pro проверены установка поверх, главный экран, список транзакций,
+сводка, долги, настройки и «О программе»; ошибок классов, ресурсов и SQLite
+в журнале нет. Повторное сохранение транзакции в этой сборке по просьбе
+пользователя не выполнялось.
+В `<TOOLCHAIN>` (напр. `%USERPROFILE%\.android-app-building\toolchain\`):
+- `jdk-21` — JDK для этой ветки; `jdk-8` нужен только старой ветке `private`.
+- `sdk/platforms/android-36`, `sdk/build-tools/36.1.0`.
 - `local.properties` в корне проекта содержит `sdk.dir` — не коммитить в апстрим.
 
-dl.google.com с машины НЕДОСТУПЕН. Зеркала уже прописаны в корневом
-`build.gradle` (aliyun maven). Платформы SDK качать с
-`https://mirrors.cloud.tencent.com/AndroidSDK/<file>` (имена файлов смотреть в
-`repository2-1.xml` там же). ВНИМАНИЕ: zip платформы 33 распаковывается в
-папку `android-13` — переименовать в `platforms/android-33`.
+dl.google.com недоступен, поэтому Maven-зеркала aliyun прописаны в корневом
+`build.gradle`. Gradle wrapper скачивается с services.gradle.org; зеркало
+tencent для дистрибутива Gradle отвечало HTTP 616 и не используется.
+`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar` и
+`gradle-wrapper.properties` отслеживаются в Git и нужны для воспроизводимой
+сборки после чистого клонирования — не добавлять их обратно в `.gitignore`.
+
+**R8 и Retrofit.** Полный режим R8 выключен через
+`android.enableR8.fullMode=false`: AGP 8.5 сокращал generic-сигнатуры методов
+ФНС `Single<Response<Ticket>>` до `Single`, из-за чего Retrofit сначала ронял
+`TicketApiModule` с `ClassCastException`, а после сохранения интерфейса —
+`RxJava2CallAdapterFactory` при загрузке QR-чека. В `app/proguard-rules.pro`
+дополнительно сохранены `com.yoshione.fingen.fts.api.**`, `Signature` и
+`Exceptions`; не включать full mode без повторной проверки DEX и ФНС.
+На Pixel 8 Pro после исправления проверено открытие новых расхода, дохода и
+перевода без `FATAL EXCEPTION`; сохранение транзакций в автотесте не
+выполнялось. При последующем сканировании чека оба запроса ФНС вернули
+`200 OK`, ответ с позициями обработан без нового падения процесса.
+
+**SQLite и страницы 16 KB.** `io.requery:sqlite-android:3.20.0` заменён на
+`com.github.requery:sqlite-android:3.49.0` (JitPack уже подключён), minSdk 21
+сохранён. В 64-битных `libsqlite3x.so` все LOAD-сегменты имеют выравнивание
+`0x4000`; `zipalign -c -P 16 4` проходит. Это исправляет причину системного
+RELRO/16 KB-предупреждения, но после обновления обязательно проверить запуск
+существующей БД на телефоне. 32-битные ABI сохраняют выравнивание 4 KB — это
+допустимо, требование 16 KB относится к arm64-v8a и x86_64.
+
+**Запись транзакций и блокировки SQLite.** `TransactionsDAO.createModel()`
+синхронизирован: сначала берётся блокировка DAO, затем открывается SQLite-транзакция.
+Собственные транзакции в `TransactionsDAO.createModel()` и `BaseDAO.createItem()`
+закрываются через `finally`, иначе исключение оставляет единственное соединение
+занятым и приводит к ANR. Служебный курсор в `BaseDAO.init()` также закрывается
+через `finally`. `DBHelper.updateFullNames()` обрабатывает nullable имя и
+`SearchString`: у новой транзакции поисковая строка может быть NULL. Перегрузка
+`updateFullNames(..., rowId)` обновляет только изменённую запись для
+неиерархических сущностей; для категорий и других иерархий остаётся полный
+проход, поскольку полные имена потомков тоже могут измениться. Старый метод
+без `rowId` нужен импорту и обслуживанию БД. Это устранило причину
+`CursorWindow: Window is full` при сохранении. WAL не включать: приложение
+использует временные таблицы, которые не должны распределяться между разными
+соединениями. На Pixel 8 Pro проверены создание расхода с первого нажатия и его
+удаление через UI с восстановлением остатка; FATAL EXCEPTION, ANR, CursorWindow
+и исключений SQLite нет.
+
+Отдельная старая ошибка Evernote `android-job`: `JobProxy14/JobProxy19` может
+логировать NPE `cancel() called with a null PendingIntent`. Она не связана с
+CursorWindow или AndroidX; переход на WorkManager — отдельная задача.
 
 ## Сборка
 
 ```bash
 cd fingen-x
-export JAVA_HOME="<TOOLCHAIN>\\jdk-8"
+export JAVA_HOME="<TOOLCHAIN>\\jdk-21"
 ./gradlew :app:assembleProdDebug --no-daemon
 # APK: app/build/outputs/apk/prod/debug/app-prod-debug.apk
 ```
@@ -107,6 +163,10 @@ AAPT="<TOOLCHAIN>\\sdk\\build-tools\\36.1.0\\aapt.exe"
 com.andexert.library.RippleAnimationListener`, `...gcm.GcmTaskService`.
 
 ## Подпись и релизы
+
+**Релиз выпускать ТОЛЬКО по явной команде пользователя после тестирования.**
+Промежуточные сборки для проверки компиляции и тестов не являются релизом:
+не повышать для них версию, не создавать теги и не объявлять о выпуске.
 
 Релиз подписывается ключом `fingen-x.jks` в корне (в .gitignore, НЕ
 публиковать!). Это копия debug-ключа машины разработчика — выбрано
@@ -138,18 +198,16 @@ SHA-256 `91:e5:32:33:12:95:1e:b0:ae:be:15:f6:7d:47:95:e5:ce:4e:6e:4b:11:57:58:d6
 они flaky). `RippleView` (com.andexert.library) завендорен исходником в
 `app/src/main/java/com/andexert/library/` — jitpack-артефакт недоступен.
 
-**compileSdk 33, НЕ выше.** Встроенный в AGP 4.0.1 aapt2 не читает
-resources.arsc платформ API 34+ («RES_TABLE_TYPE_TYPE entry offsets overlap»).
-Если понадобятся константы API 34+ — сначала решать вопрос aapt2
-(`android.aapt2FromMavenOverride`), не просто поднимать compileSdk.
-`android.suppressUnsupportedCompileSdk=33` в gradle.properties обязателен.
+**compileSdk 36 в ветке `toolchain-upgrade`.** AGP 8.5.2 выдаёт warning,
+что официально проверен до 34, но проверочная сборка успешна. Старое
+ограничение aapt2/compileSdk 33 относится только к ветке `private` с AGP 4.0.1.
 
 **targetSdk 34.** При правках соблюдать правила Android 12–14:
 - компонент с intent-filter — всегда явный `android:exported`;
 - любой `PendingIntent` — с `FLAG_IMMUTABLE`/`FLAG_MUTABLE`;
 - `registerReceiver` для не-системных action — с `RECEIVER_EXPORTED`
   (FGApplication: action приходят извне, напр. fingennotify) или
-  `RECEIVER_NOT_EXPORTED` (AmountEditor: внутренний калькулятор);
+  `RECEIVER_NOT_EXPORTED`; калькулятор использует LocalBroadcastManager;
 - уведомления — канал (NotificationHelper) + runtime-запрос POST_NOTIFICATIONS;
 - файлы на /sdcard — только через `FileUtils.ensureStorageAccess()`
   (MANAGE_EXTERNAL_STORAGE), проверки WRITE_EXTERNAL_STORAGE на R+ мертвы;

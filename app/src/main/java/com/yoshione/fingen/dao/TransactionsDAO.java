@@ -190,63 +190,69 @@ public class TransactionsDAO extends BaseDAO<Transaction> implements IDaoInherit
     }
 
     @Override
-    public IAbstractModel createModel(IAbstractModel model) throws Exception {
+    public synchronized IAbstractModel createModel(IAbstractModel model) throws Exception {
         mDatabase.beginTransaction();
-        Transaction transaction = (Transaction) model;
+        try {
+            Transaction transaction = (Transaction) model;
 
-        //если это перевод, то удаляем все его покупки (вдруг это раньше был расход со сплитом)
-        if (transaction.getTransactionType() == Transaction.TRANSACTION_TYPE_TRANSFER) {
-            transaction.getProductEntries().clear();
-        }
+            //если это перевод, то удаляем все его покупки (вдруг это раньше был расход со сплитом)
+            if (transaction.getTransactionType() == Transaction.TRANSACTION_TYPE_TRANSFER) {
+                transaction.getProductEntries().clear();
+            }
 
-        List<IAbstractModel> oldEntries = mProductEntrysDAO.getAllEntriesOfTransaction(transaction.getID(), true);
-        ProductEntry defaultEntry = new ProductEntry();
-        List<ProductEntry> newEntries = transaction.getProductEntries();
+            List<IAbstractModel> oldEntries = mProductEntrysDAO.getAllEntriesOfTransaction(transaction.getID(), true);
+            ProductEntry defaultEntry = new ProductEntry();
+            List<ProductEntry> newEntries = transaction.getProductEntries();
 
-        transaction = (Transaction) super.createModel(model);
+            transaction = (Transaction) super.createModel(model);
 
-//        if (newEntries.isEmpty()) {
-//            newEntries.add(new ProductEntry(-1, 0, BigDecimal.ONE, BigDecimal.ZERO, -1, -1, transaction.getID()));
-//        }
+//            if (newEntries.isEmpty()) {
+//                newEntries.add(new ProductEntry(-1, 0, BigDecimal.ONE, BigDecimal.ZERO, -1, -1, transaction.getID()));
+//            }
 
-        List<IAbstractModel> entriesToDelete = new ArrayList<>();
-        List<ProductEntry> entriesCreated = new ArrayList<>();
+            List<IAbstractModel> entriesToDelete = new ArrayList<>();
+            List<ProductEntry> entriesCreated = new ArrayList<>();
 
-        boolean entryExist;
-        for (IAbstractModel oldEntry : oldEntries) {
-            if (((ProductEntry) oldEntry).getProductID() == 0) {
-                defaultEntry = (ProductEntry) oldEntry;
-            } else {
-                entryExist = false;
-                for (ProductEntry newEntry : newEntries) {
-                    entryExist = oldEntry.getID() == newEntry.getID();
-                    if (entryExist) break;
-                }
-                if (!entryExist) {
-                    entriesToDelete.add(oldEntry);
+            boolean entryExist;
+            for (IAbstractModel oldEntry : oldEntries) {
+                if (((ProductEntry) oldEntry).getProductID() == 0) {
+                    defaultEntry = (ProductEntry) oldEntry;
+                } else {
+                    entryExist = false;
+                    for (ProductEntry newEntry : newEntries) {
+                        entryExist = oldEntry.getID() == newEntry.getID();
+                        if (entryExist) break;
+                    }
+                    if (!entryExist) {
+                        entriesToDelete.add(oldEntry);
+                    }
                 }
             }
+
+            mProductEntrysDAO.bulkDeleteModel(entriesToDelete, true);
+
+            defaultEntry.setPrice(transaction.getAmount().setScale(2, RoundingMode.HALF_EVEN));
+            defaultEntry.setTransactionID(transaction.getID());
+            defaultEntry.setProductID(0);
+
+            for (ProductEntry newEntry : newEntries) {
+                newEntry.setTransactionID(transaction.getID());
+                entriesCreated.add((ProductEntry) mProductEntrysDAO.createModel(newEntry));
+                defaultEntry.setPrice(defaultEntry.getPrice().subtract(newEntry.getPrice().multiply(newEntry.getQuantity())).setScale(2,RoundingMode.HALF_EVEN));
+            }
+
+            mProductEntrysDAO.createModel(defaultEntry);
+
+            transaction.setProductEntries(entriesCreated);
+
+            mDatabase.setTransactionSuccessful();
+            return transaction;
+        } catch (Exception e) {
+            Log.e(TAG, "Ошибка сохранения транзакции", e);
+            throw e;
+        } finally {
+            mDatabase.endTransaction();
         }
-
-        mProductEntrysDAO.bulkDeleteModel(entriesToDelete, true);
-
-        defaultEntry.setPrice(transaction.getAmount().setScale(2, RoundingMode.HALF_EVEN));
-        defaultEntry.setTransactionID(transaction.getID());
-        defaultEntry.setProductID(0);
-
-        for (ProductEntry newEntry : newEntries) {
-            newEntry.setTransactionID(transaction.getID());
-            entriesCreated.add((ProductEntry) mProductEntrysDAO.createModel(newEntry));
-            defaultEntry.setPrice(defaultEntry.getPrice().subtract(newEntry.getPrice().multiply(newEntry.getQuantity())).setScale(2,RoundingMode.HALF_EVEN));
-        }
-
-        mProductEntrysDAO.createModel(defaultEntry);
-
-        transaction.setProductEntries(entriesCreated);
-
-        mDatabase.setTransactionSuccessful();
-        mDatabase.endTransaction();
-        return transaction;
     }
 
     @Override
