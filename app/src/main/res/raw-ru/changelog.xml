@@ -1,5 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
+    <changelogversion versionName="2.6.4.2-x.18" changeDate=">2026.12.30">
+        <changelogtext>Обновлён встроенный список изменений: добавлены релизы FinGen-X</changelogtext>
+    </changelogversion>
+    <changelogversion versionName="2.6.4.2-x.17" changeDate=">2026.12.30">
+        <changelogtext>Исправлен возврат результата калькулятора в поле суммы на современном Android</changelogtext>
+    </changelogversion>
+    <changelogversion versionName="2.6.4.2-x.16" changeDate=">2026.12.30">
+        <changelogtext>Промежуточное исправление возврата результата калькулятора; окончательное решение включено в x.17</changelogtext>
+    </changelogversion>
+    <changelogversion versionName="2.6.4.2-x.15" changeDate=">2025.12.12">
+        <changelogtext>На экран PIN-кода добавлена кнопка повторного вызова разблокировки по отпечатку пальца</changelogtext>
+        <changelogtext>Во «Входящих» добавлен пункт «Игнорировать»: сообщение переносится в игнорируемые, а его текст добавляется в маркеры игнорирования</changelogtext>
+    </changelogversion>
+    <changelogversion versionName="2.6.4.2-x.14" changeDate=">2025.12.06">
+        <changelogtext>Исправлена читаемость пунктов меню в тёмной теме</changelogtext>
+    </changelogversion>
+    <changelogversion versionName="2.6.4.2-x.13" changeDate=">2025.12.06">
+        <changelogtext>Добавлен журнал игнорируемых SMS и push-уведомлений</changelogtext>
+        <changelogtext>Во «Входящих» добавлен переключатель «Показывать игнорируемые»</changelogtext>
+    </changelogversion>
+    <changelogversion versionName="2.6.4.2-x.12" changeDate=">2025.12.06">
+        <changelogtext>Исправлена PIN-защита приложения на современном Android</changelogtext>
+        <changelogtext>Добавлена разблокировка по отпечатку пальца</changelogtext>
+        <changelogtext>PIN от прежней библиотеки защиты требуется задать заново</changelogtext>
+    </changelogversion>
+    <changelogversion versionName="2.6.4.2-x.11" changeDate=">2025.12.05">
+        <changelogtext>Добавлено чтение push-уведомлений банковских приложений с выбором приложений и поиском по списку</changelogtext>
+        <changelogtext>Добавлены автозапуск слушателя уведомлений и настройка оптимизации батареи</changelogtext>
+        <changelogtext>Облачная резервная копия перенесена в выбранную папку через системный диалог, включая Google Диск</changelogtext>
+        <changelogtext>Выполнена адаптация под современный Android</changelogtext>
+        <changelogtext>Из меню убраны пункты «PRO-функции» и «Задать вопрос»</changelogtext>
+    </changelogversion>
     <changelogversion versionName="2.6.4" changeDate=">2019.01.14">
         <changelogtext>Восстановлена работоспособность загрузки чеков</changelogtext>
     </changelogversion>

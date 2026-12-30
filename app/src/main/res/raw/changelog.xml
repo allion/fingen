@@ -1,5 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
+    <changelogversion versionName="2.6.4.2-x.18" changeDate=">2026.12.30">
+        <changelogtext>Updated the built-in changelog with FinGen-X releases</changelogtext>
+    </changelogversion>
+    <changelogversion versionName="2.6.4.2-x.17" changeDate=">2026.12.30">
+        <changelogtext>Fixed returning the calculator result to the amount field on modern Android</changelogtext>
+    </changelogversion>
+    <changelogversion versionName="2.6.4.2-x.16" changeDate=">2026.12.30">
+        <changelogtext>Intermediate calculator result fix; superseded by the final solution in x.17</changelogtext>
+    </changelogversion>
+    <changelogversion versionName="2.6.4.2-x.15" changeDate=">2025.12.12">
+        <changelogtext>Added a fingerprint unlock button to the PIN screen</changelogtext>
+        <changelogtext>Added "Ignore" to incoming messages: the message is moved to the ignored journal and its text is added to ignore markers</changelogtext>
+    </changelogversion>
+    <changelogversion versionName="2.6.4.2-x.14" changeDate=">2025.12.06">
+        <changelogtext>Fixed menu item readability in the dark theme</changelogtext>
+    </changelogversion>
+    <changelogversion versionName="2.6.4.2-x.13" changeDate=">2025.12.06">
+        <changelogtext>Added a journal for ignored SMS and push notifications</changelogtext>
+        <changelogtext>Added "Show ignored" to the incoming messages screen</changelogtext>
+    </changelogversion>
+    <changelogversion versionName="2.6.4.2-x.12" changeDate=">2025.12.06">
+        <changelogtext>Fixed PIN protection on modern Android</changelogtext>
+        <changelogtext>Added fingerprint unlock</changelogtext>
+        <changelogtext>The PIN from the previous protection library must be set again</changelogtext>
+    </changelogversion>
+    <changelogversion versionName="2.6.4.2-x.11" changeDate=">2025.12.05">
+        <changelogtext>Added bank push notification parsing with app selection and search</changelogtext>
+        <changelogtext>Added notification listener auto-start and battery optimization settings</changelogtext>
+        <changelogtext>Cloud backups now use a folder selected through the system dialog, including Google Drive</changelogtext>
+        <changelogtext>Adapted the app for modern Android</changelogtext>
+        <changelogtext>Removed "PRO features" and "Ask a question" menu items</changelogtext>
+    </changelogversion>
     <changelogversion versionName="2.6.4" changeDate=">2019.01.14">
         <changelogtext>Restore FTS receipt downloading</changelogtext>
     </changelogversion>
