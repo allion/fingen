@@ -61,6 +61,10 @@ public class ActivityFtsLogin extends ToolbarActivity {
     TextInputLayout mTextInputLayoutEmail;
     @BindView(R.id.checkBoxFTSEnabled)
     CheckBox mCheckBoxEnabled;
+    @BindView(R.id.checkBoxFTSIgnoreInvalidSsl)
+    CheckBox mCheckBoxIgnoreInvalidSsl;
+    @BindView(R.id.textViewFTSIgnoreInvalidSslInfo)
+    TextView mTextViewIgnoreInvalidSslInfo;
     @BindView(R.id.textViewInfo)
     TextView mTextViewInfo;
     @BindView(R.id.layoutChecking)
@@ -105,13 +109,16 @@ public class ActivityFtsLogin extends ToolbarActivity {
         return getString(R.string.ttl_connection_params);
     }
 
-    @OnClick({R.id.checkBoxFTSEnabled, R.id.buttonBack, R.id.buttonSave})
+    @OnClick({R.id.checkBoxFTSEnabled, R.id.checkBoxFTSIgnoreInvalidSsl, R.id.buttonBack, R.id.buttonSave})
     public void onViewClicked(View view) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
         switch (view.getId()) {
             case R.id.checkBoxFTSEnabled:
                 preferences.edit().putBoolean(FgConst.PREF_FTS_ENABLED, mCheckBoxEnabled.isChecked()).apply();
                 setMode(mode_current);
+                break;
+            case R.id.checkBoxFTSIgnoreInvalidSsl:
+                preferences.edit().putBoolean(FgConst.PREF_FTS_IGNORE_INVALID_SSL, mCheckBoxIgnoreInvalidSsl.isChecked()).apply();
                 break;
             case R.id.buttonBack:
                 if (!preferences.getBoolean(FgConst.PREF_FTS_ENABLED, true)) {
@@ -199,6 +206,9 @@ public class ActivityFtsLogin extends ToolbarActivity {
         boolean isEnabled = preferences.getBoolean(FgConst.PREF_FTS_ENABLED, true);
         mCheckBoxEnabled.setChecked(isEnabled);
         mCheckBoxEnabled.setVisibility(isModeBlank || isModeAuth ? View.VISIBLE : View.GONE);
+        mCheckBoxIgnoreInvalidSsl.setChecked(preferences.getBoolean(FgConst.PREF_FTS_IGNORE_INVALID_SSL, false));
+        mCheckBoxIgnoreInvalidSsl.setVisibility(isEnabled && (isModeBlank || isModeAuth) ? View.VISIBLE : View.GONE);
+        mTextViewIgnoreInvalidSslInfo.setVisibility(isEnabled && (isModeBlank || isModeAuth) ? View.VISIBLE : View.GONE);
         mTextInputLayoutPhoneNo.setVisibility(isEnabled ? View.VISIBLE : View.GONE);
         mTextInputLayoutCode.setVisibility(isEnabled && (isModeBlank || isModeAuth) ? View.VISIBLE : View.GONE);
         mTextInputLayoutName.setVisibility(isEnabled && isModeAuth ? View.VISIBLE : View.GONE);

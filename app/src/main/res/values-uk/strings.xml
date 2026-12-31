@@ -1516,6 +1516,8 @@
     <!-- 20. Settings -->
     <!-- General -->
     <string name="pref_fts_credentials" formatted="false">Учетные данные ФНС</string>
+    <string name="ttl_fts_ignore_invalid_ssl" formatted="false">Ігнорувати недійсний SSL-сертифікат</string>
+    <string name="ttl_fts_ignore_invalid_ssl_info" formatted="false">Лише для з’єднання з ФНС. Вимикає перевірку сертифіката та імені хоста. Використовуйте тимчасово на власний ризик.</string>
 
     <!-- 20. Settings -->
     <!-- Account list -->

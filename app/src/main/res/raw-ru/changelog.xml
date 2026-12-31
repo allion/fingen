@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <changelog bulletedList="true">
-    <changelogversion versionName="2.6.4.2-x.19" changeDate=">2026.12.31">
+    <changelogversion versionName="2.6.4.2-x.20" changeDate=">2026.12.31">
         <changelogtext>Завершён переход на AndroidX без Jetifier; старые библиотеки сохранены локально</changelogtext>
         <changelogtext>SQLite обновлена до 3.49.0 с выравниванием 64-битных native-библиотек по 16 KB</changelogtext>
         <changelogtext>Исправлено сканирование чеков ФНС после обновления инструментов сборки</changelogtext>
         <changelogtext>Исправлены сохранение транзакций, блокировки SQLite и предупреждение CursorWindow</changelogtext>
+        <changelogtext>Добавлена отдельная настройка ФНС для игнорирования недействительного SSL-сертификата (по умолчанию выключена)</changelogtext>
+        <changelogtext>Синхронизированы список изменений при запуске и полная история в «О программе»</changelogtext>
     </changelogversion>
     <changelogversion versionName="2.6.4.2-x.18" changeDate=">2026.12.30">
         <changelogtext>Обновлён встроенный список изменений: добавлены релизы FinGen-X</changelogtext>

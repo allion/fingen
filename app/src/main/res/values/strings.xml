@@ -1565,6 +1565,8 @@
     <!-- 20. Settings -->
     <!-- General -->
     <string name="pref_fts_credentials" formatted="false">FTS Credentials</string>
+    <string name="ttl_fts_ignore_invalid_ssl" formatted="false">Ignore invalid SSL certificate</string>
+    <string name="ttl_fts_ignore_invalid_ssl_info" formatted="false">Only for the FNS connection. Disables certificate and hostname verification. Use temporarily at your own risk.</string>
 
     <!-- 20. Settings -->
     <!-- Account list -->

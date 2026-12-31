@@ -63,6 +63,13 @@ SMS и пуши с кодами подтверждения (маркеры иг�
 Безопасность). PIN от старой библиотеки не мигрирует — после обновления
 его нужно задать заново.
 
+### 🧾 Подключение к ФНС с нестандартным сертификатом
+
+В **Настройки → Подключение к ФНС** добавлена опция «Игнорировать
+недействительный SSL-сертификат». По умолчанию она выключена. Включать её
+следует только при необходимости: это снижает защиту соединения от
+перехвата. После проверки рекомендуется снова выключить опцию.
+
 ### 📱 Современный Android
 
 - targetSdk 34: явный `android:exported`, `FLAG_IMMUTABLE`,
@@ -90,16 +97,16 @@ SMS и пуши с кодами подтверждения (маркеры иг�
 
 ## Сборка
 
-Проект собирается старым тулчейном — это осознанно (см. `AGENTS.md`):
+Актуальный тулчейн (подробности и инварианты — в `AGENTS.md`):
 
-- **JDK 8** (Gradle 6.1.1 несовместим с новыми JDK);
-- Android SDK: platform **android-33** (НЕ выше — см. `AGENTS.md`),
-  build-tools 29.0.2;
+- **JDK 21**, Gradle 8.7, AGP 8.5.2;
+- Android SDK: platform **android-36**, build-tools **36.1.0**;
+- minSdk 21, targetSdk 34, AndroidX без Jetifier;
 - `local.properties` с `sdk.dir=<путь к SDK>`.
 
 ```bash
-export JAVA_HOME=<путь к JDK 8>
-./gradlew :app:assembleProdDebug
+export JAVA_HOME=<путь к JDK 21>
+./gradlew :app:assembleProdDebug --no-daemon
 # APK: app/build/outputs/apk/prod/debug/app-prod-debug.apk
 ```
 
